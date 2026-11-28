@@ -24,13 +24,16 @@ ZerOS строится от **Android 10**. Поколение — это баз
 | 7 | 24 / 25 | ZerOS Legacy III |
 | 6 | 23 | ZerOS Legacy IV |
 | 5 | 21 / 22 | ZerOS Legacy V |
-| 4.4.4 и ниже | 19 и ниже | **ZerOS Classic** |
+| 4.4.4 – 4.0 | 19 – 14 | **ZerOS Classic I** |
+| 3.x | 13 – 11 | ZerOS Classic II |
+| 2.x | 10 – 5 | ZerOS Classic III |
+| 1.5 – 1.6 | 4 – 3 | ZerOS Classic IV |
 
 Legacy — те же правила версий и брендинга, что у ZerOS, просто на старых
 базах; номер поколения растёт вниз от Android 9 (Legacy I) к Android 5
-(Legacy V). Android 4.4.4 и старше — **Classic**: поколений там нет, версия
-пишется без номера (`ZerOS Classic 0.1.0`) — база слишком далека от текущей
-линии, чтобы считать шаги.
+(Legacy V). Ниже идёт **Classic** с той же логикой: Android 4.x — Classic I,
+3.x — II, 2.x — III, 1.5–1.6 — IV. Версия пишется так же:
+`ZerOS Classic I 0.1.0`.
 
 Android 9 и ниже — не отдельные проекты вроде ZeroTab, а та же ZerOS на
 старой базе: брендинг, приложения и версии те же, отличается только база.
