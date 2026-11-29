@@ -1,9 +1,8 @@
 # ZerOS Mobile — Samsung Galaxy A5 2016 (a5xelte)
 
-Второй целевой аппарат ZerOS Mobile. На A5 ZerOS I ставится Magisk-модулем
-поверх LineageOS 17.1: ядро, vendor и system остаются родными, а система
-ZerOS — свойства, интерфейс, загрузка, экраны Settings — приходит модулем.
-Отдельного релиза у устройства нет.
+Второй целевой аппарат ZerOS Mobile. ZerOS I лежит в системном разделе:
+LineageOS 17.1 — база, а свойства, интерфейс, загрузка и экраны Settings —
+файлы ZerOS в `/system`. Magisk-модуля для этого больше не нужно.
 
 ## Паспорт устройства
 
@@ -14,27 +13,72 @@ ZerOS — свойства, интерфейс, загрузка, экраны S
 | Платформа | Exynos 7580 (`universal7580`), 8×Cortex-A53 1.6 ГГц |
 | Память | 2 ГБ ОЗУ, 16 ГБ ПЗУ |
 | Экран | 1080×1920, 480 dpi |
-| Прошивка | LineageOS 17.1 (`lineage-17.1-20220213-NIGHTLY-a5xelte`), Android 10, API 29 |
-| Root | Magisk 30.7 |
+| База | LineageOS 17.1 (`lineage-17.1-20220213-NIGHTLY-a5xelte`), Android 10, API 29 |
+| Сборка | ZerOS I 1.0-beta2, файлы в `/system` |
+| Root | Magisk 31.0 (нужен только для root, не для ZerOS) |
 
 ## Состояние
 
-ZerOS I ставится **Magisk-модулем** `zerobrand-a5xelte` (папка
-`firmware/zerobrand`): свойства через `resetprop`, загрузочная анимация на
-весь экран, статические RRO-темы ZerOS, логотип в пасхалке LineageParts,
-строка «Версия ZerOS» в «О телефоне» (строка «Версия API LineageOS» убрана).
-Образы `boot`/`vendor`/`system` не трогаются, отдельного zip для TWRP нет:
-система ZerOS приходит модулем поверх родной LineageOS 17.1.
+- Свойства ZerOS — в `/system/build.prop` (штатный файл сохранён рядом как
+  `build.prop.lineage`): `ro.product.name=Zeros_a5xelte`,
+  `ro.build.display.id=Zeros_a5xelte 1.0-beta2 …`,
+  `ro.lineage.version=1.0-beta2`, `ro.lineage.releasetype=OFFICIAL`.
+- Загрузочная анимация — `/system/media/bootanimation.zip` на весь экран.
+- Статические RRO-темы и логотип — `/system/product/overlay/ZerOS*.apk` с
+  контекстом `vendor_overlay_file`.
+- «О телефоне»: строка «Версия ZerOS», строки «Версия API LineageOS» нет.
+- Magisk-модуль `zerobrand-a5xelte` удалён; папка `firmware/zerobrand`
+  осталась сборщиком, а её zip — запасной вариант установки.
 
-Проверено 29.11.2026 на SM-A510F (LineageOS 17.1, Magisk 31.0): свойства,
+Проверено 01.12.2026 на SM-A510F (LineageOS 17.1, Magisk 31.0): свойства,
 анимация, тема (pink + Rubik + roundedrect), белое «Zeros» в пасхалке и
-«Версия ZerOS» вместо «Версия LineageOS».
-`post-fs-data.sh` перевешивает контекст оверлеев (`vendor_overlay_file`),
-иначе idmap их не собирает и тема молча не применяется.
+«Версия ZerOS» вместо «Версия LineageOS» — всё читается из `/system`, без
+модуля.
 
-Кадры загрузочной анимации общие с marmite (720×1280), но `make_zip.py`
-переписывает `desc.txt` на 1080×1920: bootanimation рисует кадр по размеру из
-`desc.txt` по центру экрана, поэтому с 720×1280 были чёрные поля по краям.
+## Прямая установка
+
+Раздел `/system` — это `mmcblk0p20`, смонтированный корнем (`/`). Пока
+Android работает, настоящие `/system/product/overlay` и
+`/system/media/bootanimation.zip` скрыты tmpfs и bind-монтированиями Magisk,
+поэтому `direct/install.sh` делает `mount --bind /` — вид того же раздела без
+подмонтирований — и пишет файлы туда. Для работающей системы ничего не
+меняется до перезагрузки. В TWRP тот же скрипт монтирует раздел напрямую.
+
+```
+python firmware\zerobrand\direct\make_payload.py <stock build.prop>
+adb push <payload> /data/local/tmp/
+adb shell su -c 'sh /data/local/tmp/payload/install.sh /data/local/tmp/payload'
+```
+
+`make_payload.py` собирает `system/build.prop` (правки —
+`direct/patch_build_prop.py`), анимацию 1080×1920 и пять APK оверлеев. Скрипт
+ставит владельца/права/контексты, кладёт рядом штатный `build.prop.lineage` и
+убирает Magisk-модуль (`KEEP_MODULE=1` — только пометить выключенным).
+Лог — `/data/local/tmp/zeros_install.log` (в TWRP — `/tmp`).
+
+### Откат
+
+Перед первой установкой снят сырой образ раздела:
+
+```
+/data/media/0/zeroback/system-20261129.img
+3 145 728 000 Б, md5 0567c21502dc9754638ad26b9e6c9b72
+```
+
+В TWRP (adb работает) вернуть раздел:
+
+```
+adb shell "dd of=/dev/block/mmcblk0p20 bs=4M" < system-20261129.img
+```
+
+Либо перепрошить system из zip LineageOS 17.1.
+
+## Технические заметки
+
+Кадры анимации общие с marmite (720×1280), но сборщик переписывает
+`desc.txt` на 1080×1920: bootanimation рисует кадр по размеру из `desc.txt` по
+центру экрана, поэтому с 720×1280 были чёрные поля по краям. Записи в zip —
+только stored, иначе bootanimation их игнорирует.
 
 Подпись «Версия LineageOS» берётся из `lineageos.platform` — это shared
 library, и на Android 10 оверлеи на её ресурсы не применяются (idmap
@@ -45,12 +89,17 @@ library, и на Android 10 оверлеи на её ресурсы не при�
 ZerOS». Оригинал разметки — `about/firmware_version.bin`, патч —
 `about/patch_xml.py`.
 
-## Сборка модуля
+## Сборка
 
 ```
 powershell -File firmware\zerobrand\about\build.ps1
+python firmware\zerobrand\direct\make_payload.py <stock build.prop>
+```
+
+Запасной путь — Magisk-модуль (для случая, когда system трогать нельзя):
+
+```
 python firmware\zerobrand\make_zip.py
 ```
 
-Готовый zip — `firmware\zerobrand\dist\zerobrand-a5xelte.zip`, ставится в
-Magisk («Установить из хранилища»).
+Готовый zip — `firmware\zerobrand\dist\zerobrand-a5xelte.zip`.

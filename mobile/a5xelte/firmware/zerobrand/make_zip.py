@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Собрать Magisk-модуль ZerOS I для Samsung Galaxy A5 2016 (a5xelte).
 
+Запасной путь: основной — прямая установка в /system (папка direct/), модуль
+нужен только там, где system трогать нельзя.
+
 Модуль подменяет свойства через resetprop и накладывает файлы оверлеем
 Magisk: /system/media/bootanimation.zip и /system/product/overlay/ZerOS*.apk.
 Свойства и модуль — свои, оформление общее с marmite: в ZerOS один визуальный
@@ -16,12 +19,16 @@ desc.txt по центру, и общие 720×1280 оставляли бы чё
     powershell -File about\\build.ps1
 """
 import os
+import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SHARED = os.path.normpath(os.path.join(ROOT, '..', '..', '..', 'marmite', 'firmware', 'zerobrand'))
 DIST = os.path.join(ROOT, 'dist')
 OUT = os.path.join(DIST, 'zerobrand-a5xelte.zip')
+
+sys.path.insert(0, os.path.join(ROOT, 'direct'))
+from patch_build_prop import TARGET  # noqa: E402  single source of the props
 
 BOOT = os.path.join(SHARED, 'bootanimation.zip')
 LOGO = os.path.join(SHARED, 'logo', 'ZerOSLogo.apk')
@@ -57,7 +64,7 @@ def main():
     os.makedirs(DIST, exist_ok=True)
     with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(ROOT, 'module.prop'), 'module.prop')
-        z.write(os.path.join(ROOT, 'system.prop'), 'system.prop')
+        z.writestr('system.prop', ''.join('%s=%s\n' % kv for kv in TARGET))
         z.write(os.path.join(ROOT, 'uninstall.sh'), 'uninstall.sh')
         z.write(os.path.join(ROOT, 'post-fs-data.sh'), 'post-fs-data.sh')
         z.writestr('system/media/bootanimation.zip', bootanimation(BOOT, 1080, 1920))
