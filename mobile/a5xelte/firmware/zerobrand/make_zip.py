@@ -4,7 +4,9 @@
 Модуль подменяет свойства через resetprop и накладывает файлы оверлеем
 Magisk: /system/media/bootanimation.zip и /system/product/overlay/ZerOS*.apk.
 Свойства и модуль — свои, анимация и RRO-темы общие с marmite: визуал у ZerOS
-один, поэтому ассеты берутся из mobile/marmite/firmware/zerobrand.
+один, поэтому ассеты берутся из mobile/marmite/firmware/zerobrand. Анимация
+пересобирается под экран A5 (1080×1920): bootanimation рисует кадры размером из
+desc.txt по центру, и общие 720×1280 оставляли бы чёрные поля.
 
 Перед сборкой (если ассетов ещё нет) выполнить в marmite:
     python firmware\\zerobrand\\bootanimation\\make_bootanimation_from_video.ps1
@@ -28,6 +30,25 @@ THEME = [os.path.join(SHARED, 'theme', name + '.apk')
 LABEL = os.path.join(ROOT, 'about', 'ZerOSAbout.apk')
 
 
+def bootanimation(src, width, height):
+    """Those same frames, but declared as the A5 screen.
+
+    BootAnimation centres frames and draws them at the size from desc.txt, so
+    the shared 720x1280 animation shows black bars on a 1080x1920 panel.
+    Entries stay stored (uncompressed): bootanimation ignores deflated ones.
+    """
+    import io
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(buf, 'w') as zout:
+        for info in zin.infolist():
+            data = zin.read(info.filename)
+            if info.filename == 'desc.txt':
+                data = ('%d %d 30\np 0 0 part0\n' % (width, height)).encode('ascii')
+            zout.writestr(info, data)
+    return buf.getvalue()
+
+
 def main():
     missing = [p for p in [BOOT, LOGO, LABEL] + THEME if not os.path.exists(p)]
     if missing:
@@ -39,7 +60,7 @@ def main():
         z.write(os.path.join(ROOT, 'system.prop'), 'system.prop')
         z.write(os.path.join(ROOT, 'uninstall.sh'), 'uninstall.sh')
         z.write(os.path.join(ROOT, 'post-fs-data.sh'), 'post-fs-data.sh')
-        z.write(BOOT, 'system/media/bootanimation.zip')
+        z.writestr('system/media/bootanimation.zip', bootanimation(BOOT, 1080, 1920))
         z.write(LOGO, 'system/product/overlay/ZerOSLogo.apk')
         for apk in THEME + [LABEL]:
             z.write(apk, 'system/product/overlay/' + os.path.basename(apk))

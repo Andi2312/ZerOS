@@ -19,7 +19,8 @@
 ## Состояние
 
 Брендинг ставится **Magisk-модулем** `zerobrand-a5xelte` (папка
-`firmware/zerobrand`): свойства через `resetprop`, загрузочная анимация,
+`firmware/zerobrand`): свойства через `resetprop`, загрузочная анимация на
+весь экран,
 статические RRO-темы ZerOS, логотип в пасхалке LineageParts, строка
 «Версия ZerOS» в «О телефоне» (строка «Версия API LineageOS» убрана). Образы
 `boot`/`vendor`/`system` не трогаются, отдельного zip для TWRP нет.
@@ -29,6 +30,10 @@
 «Версия ZerOS» вместо «Версия LineageOS».
 `post-fs-data.sh` перевешивает контекст оверлеев (`vendor_overlay_file`),
 иначе idmap их не собирает и тема молча не применяется.
+
+Кадры загрузочной анимации общие с marmite (720×1280), но `make_zip.py`
+переписывает `desc.txt` на 1080×1920: bootanimation рисует кадр по размеру из
+`desc.txt` по центру экрана, поэтому с 720×1280 были чёрные поля по краям.
 
 Подпись «Версия LineageOS» берётся из `lineageos.platform` — это shared
 library, и на Android 10 оверлеи на её ресурсы не применяются (idmap
