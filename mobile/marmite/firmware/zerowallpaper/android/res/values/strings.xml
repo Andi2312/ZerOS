@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mita Wallpaper</string>
+    <string name="hint">Тап по экрану — уронить Миту и продлить анимацию</string>
+    <string name="no_picker">Система не нашла выбор обоев</string>
+    <string name="set_wallpaper">Поставить на рабочий стол</string>
+    <string name="subtitle">Размытый фон, Миты падают сверху вниз раз в 2 секунды, сталкиваются друг с другом, отскакивают. Через 2 минуты всё затихает.</string>
+    <string name="title">Миты падают</string>
+    <string name="wp_desc">Размытый фон, по которому каждые 2 секунды падают Миты</string>
+    <string name="wp_label">Mita Wallpaper</string>
+</resources>
