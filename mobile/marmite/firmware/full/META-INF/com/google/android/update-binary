@@ -105,4 +105,3 @@ rm -rf "$TMP"
 
 ui_print " "
 ui_print "Done. Reboot to system (first boot 2-5 minutes)."
-ui_print "Check: Settings - About phone - ZerOS version 1.0"
