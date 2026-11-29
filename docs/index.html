@@ -92,6 +92,17 @@
   h1 em{font-style:normal;font-size:.42em;vertical-align:super;color:var(--muted);letter-spacing:0}
   .lead{color:#c3cad8;font-size:clamp(15px,1.5vw,18.5px);line-height:1.6;max-width:52ch;margin:0 0 30px}
   .actions{display:flex;gap:12px;flex-wrap:wrap}
+  /* support: boosty button + qr next to the hero heading */
+  .support{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .boosty{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;
+    font-weight:650;font-size:14px;color:#fff;background:linear-gradient(135deg,#ff7a45,#f15f2c);
+    box-shadow:0 12px 30px rgba(241,95,44,.28);transition:transform .2s,box-shadow .2s}
+  .boosty:hover{transform:translateY(-1px);box-shadow:0 16px 38px rgba(241,95,44,.45);color:#fff}
+  .bo-qr{display:flex;align-items:center;gap:9px;padding:6px 12px 6px 6px;border-radius:14px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);transition:border-color .2s,background .2s}
+  .bo-qr:hover{border-color:rgba(241,95,44,.55);background:rgba(241,95,44,.08)}
+  .bo-qr img{width:72px;height:72px;border-radius:8px;background:#fff;padding:4px;display:block;image-rendering:pixelated}
+  .bo-qr span{font-size:11.5px;line-height:1.25;color:var(--muted)}
   .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;font-weight:650;font-size:15px;
     transition:transform .2s,box-shadow .25s,background .25s;will-change:transform}
   .btn.primary{background:linear-gradient(135deg,var(--pink),color-mix(in srgb,var(--pink) 70%,#000));color:#fff;box-shadow:0 14px 34px rgb(var(--pink-rgb) / .35)}
@@ -336,6 +347,16 @@
           <a class="btn primary" href="https://github.com/Andi2312/ZerOS/releases/tag/marmite" target="_blank" rel="noopener">Скачать ZerOS I 1.0 Beta
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg></a>
           <a class="btn ghost" href="https://github.com/Andi2312/ZerOS" target="_blank" rel="noopener">Исходники на GitHub</a>
+        </div>
+        <div class="support">
+          <a class="boosty" href="https://boosty.to/sillytech/donate" target="_blank" rel="noopener">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/></svg>
+            Поддержать на Boosty
+          </a>
+          <a class="bo-qr" href="https://boosty.to/sillytech/donate" target="_blank" rel="noopener" title="Boosty — QR-код">
+            <img src="img/boosty-qr.svg" alt="QR-код Boosty" width="72" height="72">
+            <span>QR ·<br>Boosty</span>
+          </a>
         </div>
         <div class="stats">
           <div class="stat"><b data-count="1">0</b><span>Текущих устройств</span></div>
