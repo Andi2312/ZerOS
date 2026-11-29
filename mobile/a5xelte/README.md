@@ -35,26 +35,37 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 «Версия ZerOS» вместо «Версия LineageOS» — всё читается из `/system`, без
 модуля.
 
-## Прямая установка
+## Установка
 
-Раздел `/system` — это `mmcblk0p20`, смонтированный корнем (`/`). Пока
-Android работает, настоящие `/system/product/overlay` и
-`/system/media/bootanimation.zip` скрыты tmpfs и bind-монтированиями Magisk,
-поэтому `direct/install.sh` делает `mount --bind /` — вид того же раздела без
-подмонтирований — и пишет файлы туда. Для работающей системы ничего не
-меняется до перезагрузки. В TWRP тот же скрипт монтирует раздел напрямую.
+Основной путь — как у marmite: патч-zip в TWRP.
 
 ```
-python firmware\zerobrand\direct\make_payload.py <stock build.prop>
-adb push <payload> /data/local/tmp/
+python firmware\zerobrand\make_patch_zip.py
+```
+
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` (19,5 МБ) —
+Install в TWRP, затем Reboot to system. Установщик монтирует раздел,
+копирует файлы с нужными правами и контекстами, сверяет `md5sums.txt` и
+складывает заменяемые файлы в `/sdcard/zerobak-patch-<дата>/`. Если стоит
+старый Magisk-модуль, он удаляется.
+
+Второй путь — без TWRP, с работающего Android: `direct/install.sh`. Пока
+Android работает, настоящие `/system/product/overlay` и
+`/system/media/bootanimation.zip` скрыты tmpfs и bind-монтированиями Magisk,
+поэтому скрипт делает `mount --bind /` (вид того же раздела без
+подмонтирований) и пишет файлы туда; до перезагрузки для системы ничего не
+меняется.
+
+```
+python firmware\zerobrand\direct\make_payload.py
+adb push firmware\zerobrand\direct\payload /data/local/tmp/
 adb shell su -c 'sh /data/local/tmp/payload/install.sh /data/local/tmp/payload'
 ```
 
-`make_payload.py` собирает `system/build.prop` (правки —
-`direct/patch_build_prop.py`), анимацию 1080×1920 и пять APK оверлеев. Скрипт
-ставит владельца/права/контексты, кладёт рядом штатный `build.prop.lineage` и
-убирает Magisk-модуль (`KEEP_MODULE=1` — только пометить выключенным).
-Лог — `/data/local/tmp/zeros_install.log` (в TWRP — `/tmp`).
+`make_payload.py` берёт штатный `build.prop` из `direct/build.prop.stock`
+(снят с `lineage-17.1-20220213-NIGHTLY-a5xelte`) и правит его
+`direct/patch_build_prop.py` — один источник свойств и для zip, и для
+модуля. Лог установки — `/data/local/tmp/zeros_install.log`.
 
 ### Откат
 
@@ -71,7 +82,9 @@ adb shell su -c 'sh /data/local/tmp/payload/install.sh /data/local/tmp/payload'
 adb shell "dd of=/dev/block/mmcblk0p20 bs=4M" < system-20261129.img
 ```
 
-Либо перепрошить system из zip LineageOS 17.1.
+Каждая установка патч-zip дополнительно оставляет заменённые файлы в
+`/sdcard/zerobak-patch-<дата>/`. Полностью вернуть стоковую систему — снова
+прошить LineageOS 17.1.
 
 ## Технические заметки
 
@@ -93,7 +106,8 @@ ZerOS». Оригинал разметки — `about/firmware_version.bin`, п�
 
 ```
 powershell -File firmware\zerobrand\about\build.ps1
-python firmware\zerobrand\direct\make_payload.py <stock build.prop>
+python firmware\zerobrand\make_patch_zip.py
+python firmware\zerobrand\direct\make_payload.py
 ```
 
 Запасной путь — Magisk-модуль (для случая, когда system трогать нельзя):

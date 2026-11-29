@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """Build the payload that install.sh writes into /system (a5xelte, TWRP).
 
-    python make_payload.py <stock build.prop> [out dir]
+    python make_payload.py [stock build.prop] [out dir]
 
-The stock build.prop is the one from the phone:
+Without arguments it uses direct/build.prop.stock - the stock build.prop
+dumped from lineage-17.1-20220213-NIGHTLY-a5xelte - and writes to
+direct/payload. To refresh the stock copy from the phone:
     adb shell su -c 'cp /system/build.prop /data/local/tmp/'
-    adb pull /data/local/tmp/build.prop
+    adb pull /data/local/tmp/build.prop direct/build.prop.stock
 
 The result mirrors the device tree, so install.sh only has to copy it:
 
@@ -26,9 +28,8 @@ from patch_build_prop import patch  # noqa: E402
 
 
 def main():
-    if len(sys.argv) < 2:
-        raise SystemExit('usage: make_payload.py <stock build.prop> [out dir]')
-    stock = sys.argv[1]
+    stock = (sys.argv[1] if len(sys.argv) > 1
+             else os.path.join(HERE, 'build.prop.stock'))
     out = os.path.abspath(sys.argv[2] if len(sys.argv) > 2
                           else os.path.join(HERE, 'payload'))
 

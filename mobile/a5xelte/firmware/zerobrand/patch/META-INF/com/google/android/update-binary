@@ -1,0 +1,161 @@
+#!/sbin/sh
+#
+# ZerOS I 1.0 - system patch for Samsung Galaxy A5 2016 (a5xelte).
+# Writes ZerOS files directly into the real system partition. No Magisk, no
+# modules: after this zip everything lives in /system.
+#
+# Zip layout:
+#   system/...        files exactly as they must appear in /system
+#   md5sums.txt       checksums of the payload (system/... paths)
+#   META-INF/...      this script
+#
+# The system partition (mmcblk0p20) is the root filesystem on a5xelte, and on
+# Android its content is under /system. TWRP mounts it at /system_root or
+# /system, so the script looks for the directory that really holds build.prop
+# and product/overlay; if TWRP has not mounted it, the block device is mounted
+# at /mnt/zerosys directly.
+
+OUTFD="$2"
+ZIPFILE="$3"
+
+ui_print() {
+  [ -n "$OUTFD" ] && { echo "ui_print $1" >&"$OUTFD"; echo "ui_print" >&"$OUTFD"; }
+  echo "$1"
+}
+
+die() {
+  ui_print " "
+  ui_print "ERROR: $1"
+  ui_print "Patch stopped."
+  exit 1
+}
+
+ui_print "ZerOS I - Samsung Galaxy A5 2016 (a5xelte)"
+ui_print "System patch: files are written into /system"
+ui_print " "
+
+TMP=${ZEROTMP:-/tmp/zeropatch}
+rm -rf "$TMP"
+mkdir -p "$TMP" || die "cannot create $TMP"
+
+ui_print "Unpacking payload..."
+unzip -o "$ZIPFILE" -d "$TMP" >/dev/null 2>&1 \
+  || busybox unzip -o "$ZIPFILE" -d "$TMP" >/dev/null 2>&1 \
+  || die "unzip failed"
+[ -f "$TMP/system/build.prop" ] || die "payload has no system/build.prop"
+
+if [ -f "$TMP/md5sums.txt" ]; then
+  ( cd "$TMP" && md5sum -c md5sums.txt >/dev/null 2>&1 ) || die "payload is damaged (md5 mismatch)"
+fi
+
+PART=/dev/block/bootdevice/by-name/SYSTEM
+[ -e "$PART" ] || PART=/dev/block/platform/13540000.dwmmc0/by-name/SYSTEM
+[ -e "$PART" ] || PART=/dev/block/bootdevice/by-name/system
+[ -e "$PART" ] || PART=/dev/block/platform/13540000.dwmmc0/by-name/system
+[ -e "$PART" ] || PART=/dev/block/mmcblk0p20
+[ -e "$PART" ] || die "system partition not found"
+
+mkdir -p /mnt/zerosys
+grep -q " /mnt/zerosys " /proc/mounts || mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null
+
+SYS=""
+for cand in /mnt/zerosys/system /system_root/system /system/system /system; do
+  if [ -f "$cand/build.prop" ] && [ -d "$cand/product/overlay" ]; then
+    SYS="$cand"
+    break
+  fi
+done
+
+if [ -z "$SYS" ]; then
+  mount -o rw,remount /system 2>/dev/null
+  mount -o rw,remount /system_root 2>/dev/null
+  mount -o rw,remount / 2>/dev/null
+  for cand in /system_root/system /system/system /system; do
+    if [ -f "$cand/build.prop" ] && [ -d "$cand/product/overlay" ]; then
+      SYS="$cand"
+      break
+    fi
+  done
+fi
+
+[ -n "$SYS" ] || die "cannot find a mounted system partition"
+ui_print "System: $SYS"
+
+touch "$SYS/.zerotest" 2>/dev/null || {
+  mount -o rw,remount "$SYS" 2>/dev/null
+  mount -o rw,remount "$(dirname "$SYS")" 2>/dev/null
+  mount -o rw,remount /system 2>/dev/null
+  mount -o rw,remount /system_root 2>/dev/null
+  mount -o rw,remount / 2>/dev/null
+  touch "$SYS/.zerotest" 2>/dev/null
+}
+[ -f "$SYS/.zerotest" ] || die "system is not writable"
+rm -f "$SYS/.zerotest"
+
+BAK="/sdcard/zerobak-patch-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BAK"
+ui_print "Backup of replaced files: $BAK"
+for f in build.prop media/bootanimation.zip; do
+  if [ -f "$SYS/$f" ]; then
+    cp -f "$SYS/$f" "$BAK/$(basename "$f")"
+  fi
+done
+for f in "$SYS"/product/overlay/ZerOS*.apk; do
+  [ -f "$f" ] && cp -f "$f" "$BAK/$(basename "$f")"
+done
+
+ui_print "Copying files..."
+for f in build.prop \
+         media/bootanimation.zip \
+         product/overlay/ZerOSAbout.apk \
+         product/overlay/ZerOSAccent.apk \
+         product/overlay/ZerOSFont.apk \
+         product/overlay/ZerOSShape.apk \
+         product/overlay/ZerOSLogo.apk; do
+  mkdir -p "$SYS/$(dirname "$f")"
+  cp -f "$TMP/system/$f" "$SYS/$f" || die "copy failed: $f"
+  case "$f" in
+    build.prop) chmod 600 "$SYS/$f" ;;
+    *)          chmod 644 "$SYS/$f" ;;
+  esac
+  chown 0:0 "$SYS/$f" 2>/dev/null
+  case "$f" in
+    product/overlay/*) CTX=u:object_r:vendor_overlay_file:s0 ;;
+    *)                 CTX=u:object_r:system_file:s0 ;;
+  esac
+  command -v chcon >/dev/null 2>&1 && chcon "$CTX" "$SYS/$f" 2>/dev/null
+
+  # Android caches parsed packages in /data/system/package_cache and reuses an
+  # entry while the app directory's mtime is not newer than the cache file.
+  # Overwriting in place keeps the directory mtime, so refresh it and drop the
+  # matching cache entry (same as the marmite installer).
+  appdir=$(dirname "$f")
+  touch "$SYS/$appdir" 2>/dev/null
+  rm -f "/data/system/package_cache/$(basename "$appdir")-"* 2>/dev/null
+
+  ui_print "  $f"
+done
+
+ui_print "Verifying..."
+ok=1
+if [ -f "$TMP/md5sums.txt" ]; then
+  while read -r sum path; do
+    t="$SYS/${path#system/}"
+    got=$(md5sum "$t" 2>/dev/null | cut -d' ' -f1)
+    [ "$got" = "$sum" ] || ok=0
+  done < "$TMP/md5sums.txt"
+fi
+[ "$ok" = "1" ] || die "written files do not match the payload"
+
+# The Magisk module would shadow the files just written.
+if [ -d /data/adb/modules/zerobrand-a5xelte ]; then
+  rm -rf /data/adb/modules/zerobrand-a5xelte /data/adb/modules_update/zerobrand-a5xelte
+  ui_print "Magisk module removed (ZerOS now lives in /system)"
+fi
+
+sync
+umount /mnt/zerosys 2>/dev/null
+rm -rf "$TMP"
+
+ui_print " "
+ui_print "Done. Reboot to system."

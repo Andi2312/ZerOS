@@ -1,0 +1,113 @@
+# -*- coding: utf-8 -*-
+"""Build the ZerOS I TWRP patch zip for a5xelte (same idea as marmite's).
+
+The zip writes ZerOS files straight into /system: properties, boot animation
+and the static overlays. The installer is patch/META-INF/.../update-binary,
+the payload is checked against md5sums.txt after it is written.
+
+    python make_patch_zip.py
+
+Needs the stock build.prop of the base system: direct/build.prop.stock is the
+one dumped from lineage-17.1-20220213-NIGHTLY-a5xelte. The props are patched
+at build time by direct/patch_build_prop.py, so there is one source for them.
+"""
+import hashlib
+import os
+import shutil
+import sys
+import tempfile
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = HERE
+DIST = os.path.join(ROOT, 'dist')
+STOCK = os.path.join(ROOT, 'direct', 'build.prop.stock')
+VERSION = '1.0-beta2'
+OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-patch.zip' % VERSION)
+
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'direct'))
+from make_zip import BOOT, LABEL, LOGO, THEME, bootanimation  # noqa: E402
+from patch_build_prop import patch  # noqa: E402
+
+PAYLOAD = [
+    'system/build.prop',
+    'system/media/bootanimation.zip',
+    'system/product/overlay/ZerOSAbout.apk',
+    'system/product/overlay/ZerOSAccent.apk',
+    'system/product/overlay/ZerOSFont.apk',
+    'system/product/overlay/ZerOSShape.apk',
+    'system/product/overlay/ZerOSLogo.apk',
+]
+
+
+def md5(path):
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def add(z, name, src, mode):
+    info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+    info.external_attr = (0o100000 | mode) << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    with open(src, 'rb') as f:
+        z.writestr(info, f.read())
+
+
+def main():
+    missing = [p for p in [BOOT, LOGO, LABEL, STOCK] + THEME if not os.path.exists(p)]
+    if missing:
+        raise SystemExit('нет ассетов:\n  ' + '\n  '.join(missing))
+
+    stage = tempfile.mkdtemp(prefix='zeropatch-')
+    try:
+        system = os.path.join(stage, 'system')
+        overlay = os.path.join(system, 'product', 'overlay')
+        media = os.path.join(system, 'media')
+        os.makedirs(overlay)
+        os.makedirs(media)
+
+        for src in THEME + [LOGO, LABEL]:
+            shutil.copy2(src, overlay)
+        with open(os.path.join(media, 'bootanimation.zip'), 'wb') as f:
+            f.write(bootanimation(BOOT, 1080, 1920))
+
+        with open(STOCK, encoding='utf-8') as f:
+            props = patch(f.read())
+        with open(os.path.join(system, 'build.prop'), 'w',
+                  encoding='utf-8', newline='\n') as f:
+            f.write(props)
+
+        shutil.copytree(os.path.join(HERE, 'patch', 'META-INF'),
+                        os.path.join(stage, 'META-INF'))
+        shutil.copy2(os.path.join(HERE, 'patch', 'README.txt'), stage)
+
+        sums = ''.join('%s  %s\n' % (md5(os.path.join(stage, p)), p) for p in PAYLOAD)
+        with open(os.path.join(stage, 'md5sums.txt'), 'w',
+                  encoding='utf-8', newline='\n') as f:
+            f.write(sums)
+
+        os.makedirs(DIST, exist_ok=True)
+        if os.path.exists(OUT):
+            os.remove(OUT)
+
+        with zipfile.ZipFile(OUT, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for name in ('META-INF/com/google/android/updater-script',
+                         'META-INF/com/google/android/update-binary'):
+                add(z, name, os.path.join(stage, name),
+                    0o755 if name.endswith('update-binary') else 0o644)
+            add(z, 'README.txt', os.path.join(stage, 'README.txt'), 0o644)
+            add(z, 'md5sums.txt', os.path.join(stage, 'md5sums.txt'), 0o644)
+            for name in PAYLOAD:
+                add(z, name, os.path.join(stage, name), 0o644)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+
+    print('OK:', OUT, os.path.getsize(OUT), 'bytes')
+
+
+if __name__ == '__main__':
+    main()
