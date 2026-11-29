@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: it only creates the xml/firmware_version entry in this
+     overlay's resource table. The build script replaces the compiled file
+     inside the APK with the patched Settings layout (firmware_version.bin). -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" />

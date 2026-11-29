@@ -11,7 +11,7 @@ Magisk: /system/media/bootanimation.zip и /system/product/overlay/ZerOS*.apk.
     powershell -File firmware\\zerobrand\\theme\\build_theme.ps1
     powershell -File firmware\\zerobrand\\logo\\build_overlay.ps1
 и здесь:
-    powershell -File label\\build_label.ps1
+    powershell -File about\\build.ps1
 """
 import os
 import zipfile
@@ -25,7 +25,7 @@ BOOT = os.path.join(SHARED, 'bootanimation.zip')
 LOGO = os.path.join(SHARED, 'logo', 'ZerOSLogo.apk')
 THEME = [os.path.join(SHARED, 'theme', name + '.apk')
          for name in ('ZerOSAccent', 'ZerOSFont', 'ZerOSShape')]
-LABEL = os.path.join(ROOT, 'label', 'ZerOSLabel.apk')
+LABEL = os.path.join(ROOT, 'about', 'ZerOSAbout.apk')
 
 
 def main():

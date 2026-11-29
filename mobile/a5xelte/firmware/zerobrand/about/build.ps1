@@ -1,18 +1,19 @@
-# Build the ZerOS label overlay for LineageOS Settings.
+# Build the ZerOS About-screen overlay for LineageOS Settings.
 #
-# Settings shows the "LineageOS version" row (About phone -> Android version)
-# with the title taken from @*lineageos.platform:string/lineage_version. This
-# static RRO replaces that string with "Версия ZerOS" without touching any
-# system image: it lives in /system/product/overlay inside the Magisk module.
+# The "LineageOS version" title comes from lineageos.platform, a shared library
+# whose resources cannot be overlaid on Android 10. Instead this overlay
+# replaces Settings' own res/xml/firmware_version.xml (with the title reference
+# pointed at a Settings string) and redefines that string as "Версия ZerOS".
+# Static overlay, installed in /system/product/overlay by the Magisk module.
 #
 # Build in an ASCII-only directory: apksigner cannot open Cyrillic paths.
 #
-#   powershell -File build_label.ps1
+#   powershell -File build.ps1
 
 param(
     [string]$KeysDir = 'C:\work\settings_apk\keys',
     [string]$ToolsDir = 'C:\Program Files (x86)\APK Editor Studio\tools',
-    [string]$WorkDir = (Join-Path $env:TEMP 'zerobrand_label'),
+    [string]$WorkDir = (Join-Path $env:TEMP 'zerobrand_about'),
     [switch]$KeepWork
 )
 
@@ -25,13 +26,15 @@ $apksigner = Join-Path $ToolsDir 'apksigner.jar'
 $need = @(
     $apktool, $zipalign, $apksigner,
     (Join-Path $KeysDir 'platform.pk8'),
-    (Join-Path $KeysDir 'platform.x509.pem')
+    (Join-Path $KeysDir 'platform.x509.pem'),
+    (Join-Path $here 'firmware_version.bin'),
+    (Join-Path $here 'patch_xml.py')
 )
 foreach ($f in $need) { if (-not (Test-Path $f)) { throw "missing: $f" } }
 
 $apktoolYml = @'
 !!brut.androlib.meta.MetaInfo
-apkFileName: ZerOSLabel.apk
+apkFileName: ZerOSAbout.apk
 compressionType: false
 doNotCompress:
 - resources.arsc
@@ -55,7 +58,8 @@ if (Test-Path $WorkDir) { Remove-Item $WorkDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
 
 try {
-    Copy-Item (Join-Path $here '*') $WorkDir -Recurse -Force -Exclude '*.apk'
+    Copy-Item (Join-Path $here 'AndroidManifest.xml') $WorkDir -Force
+    Copy-Item (Join-Path $here 'res') $WorkDir -Recurse -Force
     ($apktoolYml) | Set-Content (Join-Path $WorkDir 'apktool.yml') -Encoding ASCII
 
     Push-Location $WorkDir
@@ -63,7 +67,10 @@ try {
         & java -jar $apktool b . -o unsigned.apk
         if ($LASTEXITCODE -ne 0) { throw 'apktool build failed' }
 
-        & $zipalign -f -p 4 unsigned.apk aligned.apk
+        python (Join-Path $here 'patch_xml.py') unsigned.apk (Join-Path $here 'firmware_version.bin') patched.apk
+        if ($LASTEXITCODE -ne 0) { throw 'patch_xml failed' }
+
+        & $zipalign -f -p 4 patched.apk aligned.apk
         if ($LASTEXITCODE -ne 0) { throw 'zipalign failed' }
 
         & java -jar $apksigner sign `
@@ -75,10 +82,10 @@ try {
 
         & java -jar $apksigner verify --print-certs signed.apk | Select-Object -First 2
 
-        Copy-Item signed.apk (Join-Path $here 'ZerOSLabel.apk') -Force
+        Copy-Item signed.apk (Join-Path $here 'ZerOSAbout.apk') -Force
     } finally { Pop-Location }
 
-    Get-Item (Join-Path $here 'ZerOSLabel.apk') | Select-Object Name, Length, LastWriteTime
+    Get-Item (Join-Path $here 'ZerOSAbout.apk') | Select-Object Name, Length, LastWriteTime
 } finally {
     if (-not $KeepWork) { Remove-Item $WorkDir -Recurse -Force -ErrorAction SilentlyContinue }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings string 0x7f1207de, normally search keywords of the Android
+         version screen. It is invisible in the UI and is reused as the new
+         title of the LineageOS version row (see patch_xml.py). -->
+    <string name="keywords_android_version">ZerOS version</string>
+</resources>

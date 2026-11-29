@@ -20,17 +20,29 @@
 
 Брендинг ставится **Magisk-модулем** `zerobrand-a5xelte` (папка
 `firmware/zerobrand`): свойства через `resetprop`, загрузочная анимация,
-статические RRO-темы ZerOS и логотип в пасхалке LineageParts. Образы
-`boot`/`vendor`/`system` не трогаются, отдельного zip для TWRP нет.
+статические RRO-темы ZerOS, логотип в пасхалке LineageParts и строка
+«Версия ZerOS» в «О телефоне». Образы `boot`/`vendor`/`system` не трогаются,
+отдельного zip для TWRP нет.
 
 Проверено 29.11.2026 на SM-A510F (LineageOS 17.1, Magisk 31.0): свойства,
-анимация, тема (pink + Rubik + roundedrect) и белое «Zeros» в пасхалке.
+анимация, тема (pink + Rubik + roundedrect), белое «Zeros» в пасхалке и
+«Версия ZerOS» вместо «Версия LineageOS».
 `post-fs-data.sh` перевешивает контекст оверлеев (`vendor_overlay_file`),
 иначе idmap их не собирает и тема молча не применяется.
+
+Подпись «Версия LineageOS» берётся из `lineageos.platform` — это shared
+library, и на Android 10 оверлеи на её ресурсы не применяются (idmap
+собирается, но приложение библиотеку с оверлеем не загружает). Поэтому
+`about/ZerOSAbout.apk` подменяет саму разметку Settings
+`res/xml/firmware_version.xml`: ссылка на заголовок переведена на строку
+`keywords_android_version`, которую оверлей и переопределяет на «Версия
+ZerOS». Оригинал разметки — `about/firmware_version.bin`, патч —
+`about/patch_xml.py`.
 
 ## Сборка модуля
 
 ```
+powershell -File firmware\zerobrand\about\build.ps1
 python firmware\zerobrand\make_zip.py
 ```
 
