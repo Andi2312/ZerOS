@@ -23,6 +23,11 @@
 статические RRO-темы ZerOS и логотип в пасхалке LineageParts. Образы
 `boot`/`vendor`/`system` не трогаются, отдельного zip для TWRP нет.
 
+Проверено 29.11.2026 на SM-A510F (LineageOS 17.1, Magisk 31.0): свойства,
+анимация, тема (pink + Rubik + roundedrect) и белое «Zeros» в пасхалке.
+`post-fs-data.sh` перевешивает контекст оверлеев (`vendor_overlay_file`),
+иначе idmap их не собирает и тема молча не применяется.
+
 ## Сборка модуля
 
 ```

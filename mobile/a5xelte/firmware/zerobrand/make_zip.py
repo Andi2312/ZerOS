@@ -35,6 +35,7 @@ def main():
         z.write(os.path.join(ROOT, 'module.prop'), 'module.prop')
         z.write(os.path.join(ROOT, 'system.prop'), 'system.prop')
         z.write(os.path.join(ROOT, 'uninstall.sh'), 'uninstall.sh')
+        z.write(os.path.join(ROOT, 'post-fs-data.sh'), 'post-fs-data.sh')
         z.write(BOOT, 'system/media/bootanimation.zip')
         z.write(LOGO, 'system/product/overlay/ZerOSLogo.apk')
         for apk in THEME:
