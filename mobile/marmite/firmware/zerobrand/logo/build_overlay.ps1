@@ -4,6 +4,12 @@
 # It is static and must be installed as a preinstalled system overlay
 # (the zerobrand Magisk module puts it in /system/product/overlay).
 #
+# When copying it into the system image by hand (TWRP), keep the SELinux label,
+# otherwise idmap2 cannot read it and the overlay silently does nothing
+# (logcat: "avc: denied { read } ... tcontext=u:object_r:unlabeled:s0"):
+#
+#   chcon u:object_r:vendor_overlay_file:s0 /system/product/overlay/ZerOSLogo.apk
+#
 # Build in an ASCII-only directory: apksigner cannot open Cyrillic paths.
 #
 #   powershell -File build_overlay.ps1
