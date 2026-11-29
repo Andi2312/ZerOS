@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Собрать Magisk-модуль брендинга ZerOS для Samsung Galaxy A5 2016 (a5xelte).
+"""Собрать Magisk-модуль ZerOS I для Samsung Galaxy A5 2016 (a5xelte).
 
 Модуль подменяет свойства через resetprop и накладывает файлы оверлеем
 Magisk: /system/media/bootanimation.zip и /system/product/overlay/ZerOS*.apk.
-Свойства и модуль — свои, анимация и RRO-темы общие с marmite: визуал у ZerOS
-один, поэтому ассеты берутся из mobile/marmite/firmware/zerobrand. Анимация
+Свойства и модуль — свои, оформление общее с marmite: в ZerOS один визуальный
+язык, поэтому ассеты берутся из mobile/marmite/firmware/zerobrand. Анимация
 пересобирается под экран A5 (1080×1920): bootanimation рисует кадры размером из
 desc.txt по центру, и общие 720×1280 оставляли бы чёрные поля.
 

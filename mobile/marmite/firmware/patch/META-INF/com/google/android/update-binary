@@ -1,7 +1,7 @@
 #!/sbin/sh
 #
-# ZerOS I 1.0 - branding patch for Wileyfox Swift 2 (marmite).
-# Writes branding files directly into the real system partition.
+# ZerOS I 1.0 - system patch for Wileyfox Swift 2 (marmite).
+# Writes ZerOS files directly into the real system partition.
 # No Magisk, no modules: everything ends up in /system.
 #
 # Zip layout:

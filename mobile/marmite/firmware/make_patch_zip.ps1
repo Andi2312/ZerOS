@@ -3,7 +3,7 @@
   Build ZerOS I TWRP patch zip for Wileyfox Swift 2 (marmite).
 
 .DESCRIPTION
-  The zip writes branding files directly into the /system partition.
+  The zip writes ZerOS files directly into the /system partition.
   It needs the ready build.prop (stock build.prop + appended ZerOS block)
   and the built artifacts: bootanimation.zip, theme overlays, logo overlay,
   Settings.apk, Updater.apk.

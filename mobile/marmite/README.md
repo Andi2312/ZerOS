@@ -26,13 +26,13 @@
   activity `.lineage.LineageLauncher`, APK в
   `/system/product/priv-app/TrebuchetQuickStep/`. Своего лаунчера в ZerOS I
   пока нет.
-- Брендинг **записан прямо в `/system`** (без Magisk): в конец `build.prop`
+- Оформление ZerOS **записано прямо в `/system`** (без Magisk): в конец `build.prop`
   добавлен блок свойств ZerOS, заменены загрузочная анимация, `Settings.apk`
   и `Updater.apk`, добавлены статические RRO темы и логотипа. Magisk-модулей
-  брендинга на телефоне больше нет; оригиналы файлов — в `/data/zerobak/`.
+  на телефоне больше нет; оригиналы файлов — в `/data/zerobak/`.
 - Свойства: в «О телефоне» строка «Версия ZerOS I» показывает `1.0` (значение
   из `ro.lineage.version`). Подробности — в `firmware/zerobrand/README.md`.
-- Брендинг: своя загрузочная анимация (клип «ZeroS» с плывущими линиями,
+- Оформление: своя загрузочная анимация (клип «ZeroS» с плывущими линиями,
   чёрный фон), тема по умолчанию (акцент pink, шрифт Rubik, форма иконок
   roundedrect) и wordmark «ZerOS I» в пасхалке LineageParts. Обои и звуки —
   родные Lineage, splash-экран загрузчика (логотип Wileyfox) не тронут. Своих
@@ -41,7 +41,7 @@
 ## Что в папке
 
 `firmware/` — `flash_los.ps1` и заметки: разблокировка, TWRP, Magisk, прошивка
-LineageOS; сборка брендинга (`zerobrand`, `zerosettings`, `zeroupdater`,
+LineageOS; сборка оформления (`zerobrand`, `zerosettings`, `zeroupdater`,
 `zerocabout` — приложение «О телефоне»), `make_full_zip.ps1` — полный zip
 системы для TWRP и `make_patch_zip.ps1` — патч-zip только с изменёнными
 файлами.
@@ -51,7 +51,7 @@ ZerHome) удалены, их исходники остались в истор�
 
 ## Рут
 
-Root (Magisk) больше не нужен для брендинга: файлы лежат в `/system` и
+Root (Magisk) больше не нужен для оформления: файлы лежат в `/system` и
 работают без него. Модули `zerobrand`, `zerosettings`, `zeroupdater` не
 установлены — их папки в `firmware/` остались сборщиками файлов. Лаунчеру root
 не нужен.
@@ -60,7 +60,7 @@ Root (Magisk) больше не нужен для брендинга: файлы
 
 Полный порядок — в `firmware/README.md`. Кратко: разблокировка загрузчика →
 TWRP с datafix → LineageOS 17.1 через `flash_los.ps1` → Magisk 31.0 →
-брендинг: полный zip системы в TWRP (или патч-zip поверх LineageOS).
+оформление ZerOS: полный zip системы в TWRP (или патч-zip поверх LineageOS).
 
 Не трогаем: `preloader`, `lk`, `seccfg`, раздел `recovery` (TWRP остаётся
 рабочим).

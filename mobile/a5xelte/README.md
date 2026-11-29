@@ -1,8 +1,9 @@
 # ZerOS Mobile — Samsung Galaxy A5 2016 (a5xelte)
 
-Второй целевой аппарат ZerOS Mobile. Здесь только брендинг: отдельной
-прошивки и релиза у устройства нет, ZerOS ставится Magisk-модулем поверх
-родной LineageOS 17.1.
+Второй целевой аппарат ZerOS Mobile. На A5 ZerOS I ставится Magisk-модулем
+поверх LineageOS 17.1: ядро, vendor и system остаются родными, а система
+ZerOS — свойства, интерфейс, загрузка, экраны Settings — приходит модулем.
+Отдельного релиза у устройства нет.
 
 ## Паспорт устройства
 
@@ -18,12 +19,12 @@
 
 ## Состояние
 
-Брендинг ставится **Magisk-модулем** `zerobrand-a5xelte` (папка
+ZerOS I ставится **Magisk-модулем** `zerobrand-a5xelte` (папка
 `firmware/zerobrand`): свойства через `resetprop`, загрузочная анимация на
-весь экран,
-статические RRO-темы ZerOS, логотип в пасхалке LineageParts, строка
-«Версия ZerOS» в «О телефоне» (строка «Версия API LineageOS» убрана). Образы
-`boot`/`vendor`/`system` не трогаются, отдельного zip для TWRP нет.
+весь экран, статические RRO-темы ZerOS, логотип в пасхалке LineageParts,
+строка «Версия ZerOS» в «О телефоне» (строка «Версия API LineageOS» убрана).
+Образы `boot`/`vendor`/`system` не трогаются, отдельного zip для TWRP нет:
+система ZerOS приходит модулем поверх родной LineageOS 17.1.
 
 Проверено 29.11.2026 на SM-A510F (LineageOS 17.1, Magisk 31.0): свойства,
 анимация, тема (pink + Rubik + roundedrect), белое «Zeros» в пасхалке и
