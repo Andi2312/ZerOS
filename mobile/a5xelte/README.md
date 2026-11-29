@@ -20,9 +20,9 @@
 
 Брендинг ставится **Magisk-модулем** `zerobrand-a5xelte` (папка
 `firmware/zerobrand`): свойства через `resetprop`, загрузочная анимация,
-статические RRO-темы ZerOS, логотип в пасхалке LineageParts и строка
-«Версия ZerOS» в «О телефоне». Образы `boot`/`vendor`/`system` не трогаются,
-отдельного zip для TWRP нет.
+статические RRO-темы ZerOS, логотип в пасхалке LineageParts, строка
+«Версия ZerOS» в «О телефоне» (строка «Версия API LineageOS» убрана). Образы
+`boot`/`vendor`/`system` не трогаются, отдельного zip для TWRP нет.
 
 Проверено 29.11.2026 на SM-A510F (LineageOS 17.1, Magisk 31.0): свойства,
 анимация, тема (pink + Rubik + roundedrect), белое «Zeros» в пасхалке и
