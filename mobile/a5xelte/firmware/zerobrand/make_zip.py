@@ -10,6 +10,8 @@ Magisk: /system/media/bootanimation.zip и /system/product/overlay/ZerOS*.apk.
     python firmware\\zerobrand\\bootanimation\\make_bootanimation_from_video.ps1
     powershell -File firmware\\zerobrand\\theme\\build_theme.ps1
     powershell -File firmware\\zerobrand\\logo\\build_overlay.ps1
+и здесь:
+    powershell -File label\\build_label.ps1
 """
 import os
 import zipfile
@@ -23,10 +25,11 @@ BOOT = os.path.join(SHARED, 'bootanimation.zip')
 LOGO = os.path.join(SHARED, 'logo', 'ZerOSLogo.apk')
 THEME = [os.path.join(SHARED, 'theme', name + '.apk')
          for name in ('ZerOSAccent', 'ZerOSFont', 'ZerOSShape')]
+LABEL = os.path.join(ROOT, 'label', 'ZerOSLabel.apk')
 
 
 def main():
-    missing = [p for p in [BOOT, LOGO] + THEME if not os.path.exists(p)]
+    missing = [p for p in [BOOT, LOGO, LABEL] + THEME if not os.path.exists(p)]
     if missing:
         raise SystemExit('нет ассетов:\n  ' + '\n  '.join(missing))
 
@@ -38,7 +41,7 @@ def main():
         z.write(os.path.join(ROOT, 'post-fs-data.sh'), 'post-fs-data.sh')
         z.write(BOOT, 'system/media/bootanimation.zip')
         z.write(LOGO, 'system/product/overlay/ZerOSLogo.apk')
-        for apk in THEME:
+        for apk in THEME + [LABEL]:
             z.write(apk, 'system/product/overlay/' + os.path.basename(apk))
     print('OK:', OUT, os.path.getsize(OUT), 'bytes')
 

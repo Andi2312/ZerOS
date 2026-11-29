@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- About phone, shown by Settings as @*lineageos.platform:string/lineage_version -->
+    <string name="lineage_version">ZerOS version</string>
+</resources>
