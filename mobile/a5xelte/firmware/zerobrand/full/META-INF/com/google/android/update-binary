@@ -1,0 +1,91 @@
+#!/sbin/sh
+#
+# ZerOS I - Samsung Galaxy A5 2016 (a5xelte).
+# Full ROM install for TWRP: the system partition is written from an image.
+#
+# Zip layout:
+#   system.img        raw image for the system partition
+#   README.txt        Russian description
+#   META-INF/...      this script
+#
+# a5xelte has no separate vendor partition: /vendor is a symlink into
+# /system/vendor, so everything ZerOS changes is inside system.img. The boot
+# partition (LineageOS 17.1 kernel) is not touched.
+#
+# The image is streamed straight to the block device. After that the
+# package/resource caches of Android 10 are dropped: they are considered valid
+# by directory mtime, and a system replaced under the same paths would
+# otherwise reuse stale parsed packages.
+
+OUTFD="$2"
+ZIPFILE="$3"
+
+ui_print() {
+  [ -n "$OUTFD" ] && { echo "ui_print $1" >&"$OUTFD"; echo "ui_print" >&"$OUTFD"; }
+  echo "$1"
+}
+
+die() {
+  ui_print " "
+  ui_print "ERROR: $1"
+  ui_print "Install stopped."
+  exit 1
+}
+
+part_of() {
+  case "$1" in
+    system)
+      if [ -e /dev/block/bootdevice/by-name/SYSTEM ]; then
+        PART=/dev/block/bootdevice/by-name/SYSTEM
+      elif [ -e /dev/block/platform/13540000.dwmmc0/by-name/SYSTEM ]; then
+        PART=/dev/block/platform/13540000.dwmmc0/by-name/SYSTEM
+      elif [ -e /dev/block/bootdevice/by-name/system ]; then
+        PART=/dev/block/bootdevice/by-name/system
+      elif [ -e /dev/block/platform/13540000.dwmmc0/by-name/system ]; then
+        PART=/dev/block/platform/13540000.dwmmc0/by-name/system
+      else
+        PART=/dev/block/mmcblk0p20
+      fi
+      ;;
+  esac
+  [ -e "$PART" ]
+}
+
+image_size() {
+  unzip -l "$ZIPFILE" | awk -v f="$1" '$NF == f { print $1; exit }'
+}
+
+ui_print "ZerOS I - Samsung Galaxy A5 2016 (a5xelte)"
+ui_print "Full install: system image"
+ui_print " "
+
+part_of system || die "system partition not found"
+SIZE=$(image_size system.img)
+[ -n "$SIZE" ] || die "system.img not found in the archive"
+
+ui_print "Unmounting partitions..."
+umount /system 2>/dev/null
+umount /system_root 2>/dev/null
+umount /mnt/zerosys 2>/dev/null
+
+ui_print "Writing system ($SIZE bytes)..."
+unzip -p "$ZIPFILE" system.img | dd of="$PART" bs=4194304 2>/dev/null \
+  || die "writing system.img failed"
+sync
+
+# The Magisk module would shadow the files just written.
+if [ -d /data/adb/modules/zerobrand-a5xelte ]; then
+  rm -rf /data/adb/modules/zerobrand-a5xelte /data/adb/modules_update/zerobrand-a5xelte
+  ui_print "Magisk module removed (ZerOS now lives in /system)"
+fi
+
+ui_print "Clearing package and resource caches..."
+if [ -d /data/system/package_cache ]; then
+  rm -rf /data/system/package_cache/* 2>/dev/null
+fi
+if [ -d /data/resource-cache ]; then
+  rm -rf /data/resource-cache/* 2>/dev/null
+fi
+
+ui_print " "
+ui_print "Done. Reboot to system."

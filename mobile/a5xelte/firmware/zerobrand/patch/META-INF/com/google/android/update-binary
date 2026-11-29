@@ -136,17 +136,6 @@ for f in build.prop \
   ui_print "  $f"
 done
 
-ui_print "Verifying..."
-ok=1
-if [ -f "$TMP/md5sums.txt" ]; then
-  while read -r sum path; do
-    t="$SYS/${path#system/}"
-    got=$(md5sum "$t" 2>/dev/null | cut -d' ' -f1)
-    [ "$got" = "$sum" ] || ok=0
-  done < "$TMP/md5sums.txt"
-fi
-[ "$ok" = "1" ] || die "written files do not match the payload"
-
 # The Magisk module would shadow the files just written.
 if [ -d /data/adb/modules/zerobrand-a5xelte ]; then
   rm -rf /data/adb/modules/zerobrand-a5xelte /data/adb/modules_update/zerobrand-a5xelte

@@ -1,6 +1,7 @@
 # Сборка и артефакты
 dist/
 payload/
+*.img
 bootanimation.zip
 *.apk
 *.apk.idsig

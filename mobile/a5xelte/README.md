@@ -37,19 +37,37 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 
 ## Установка
 
-Основной путь — как у marmite: патч-zip в TWRP.
+Основной путь — как у marmite: полный zip с образом системы.
+
+```
+python firmware\zerobrand\make_full_zip.py
+```
+
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-full.zip` (497 МБ) —
+Install в TWRP, затем Reboot to system. Внутри `system.img` — сырой образ
+раздела `mmcblk0p20` целиком. Установщик стримит его на раздел, убирает
+Magisk-модуль и чистит кеши пакетов.
+
+Boot (ядро LineageOS 17.1) не трогается, отдельного vendor у A5 нет
+(`/vendor` → `/system/vendor`), поэтому этот образ — весь ZerOS.
+
+Сам образ снимается с телефона в TWRP (3 145 728 000 Б) и в git не лежит:
+`*.img` в `.gitignore`, команда снятия — в шапке `make_full_zip.py`.
+
+Лёгкий вариант — патч-zip (19,5 МБ): те же файлы, но копируются поверх
+работающей системы, без перезаписи раздела.
 
 ```
 python firmware\zerobrand\make_patch_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` (19,5 МБ) —
-Install в TWRP, затем Reboot to system. Установщик монтирует раздел,
-копирует файлы с нужными правами и контекстами, сверяет `md5sums.txt` и
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` — Install в
+TWRP, затем Reboot to system. Установщик распаковывает payload, сверяет его
+md5, монтирует раздел, копирует файлы с нужными правами и контекстами и
 складывает заменяемые файлы в `/sdcard/zerobak-patch-<дата>/`. Если стоит
 старый Magisk-модуль, он удаляется.
 
-Второй путь — без TWRP, с работающего Android: `direct/install.sh`. Пока
+Третий путь — без TWRP, с работающего Android: `direct/install.sh`. Пока
 Android работает, настоящие `/system/product/overlay` и
 `/system/media/bootanimation.zip` скрыты tmpfs и bind-монтированиями Magisk,
 поэтому скрипт делает `mount --bind /` (вид того же раздела без
@@ -106,6 +124,7 @@ ZerOS». Оригинал разметки — `about/firmware_version.bin`, п�
 
 ```
 powershell -File firmware\zerobrand\about\build.ps1
+python firmware\zerobrand\make_full_zip.py
 python firmware\zerobrand\make_patch_zip.py
 python firmware\zerobrand\direct\make_payload.py
 ```
