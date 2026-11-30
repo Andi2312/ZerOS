@@ -78,5 +78,20 @@ $data = [ordered]@{
 
 $text = "window.ZEROS_RELEASES = " + ($data | ConvertTo-Json -Depth 6 -Compress) + ";`n"
 [IO.File]::WriteAllText($Out, $text, (New-Object Text.UTF8Encoding($false)))
+
+# Browsers cache releases.js for minutes after a deploy, so the page keeps
+# showing the previous build. Bump the query in the script tag each time the
+# data is regenerated.
+$index = Join-Path $root 'docs\index.html'
+if (Test-Path -LiteralPath $index) {
+    $html = [IO.File]::ReadAllText($index)
+    $stamp = (Get-Date).ToString('yyyyMMddHHmmss')
+    $new = [regex]::Replace($html, '<script src="releases\.js[^"]*"></script>',
+        '<script src="releases.js?v=' + $stamp + '"></script>')
+    if ($new -ne $html) {
+        [IO.File]::WriteAllText($index, $new, (New-Object Text.UTF8Encoding($false)))
+    }
+}
+
 Write-Host ("OK: {0}" -f $Out)
 
