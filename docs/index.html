@@ -351,7 +351,7 @@
 Основана на LineageOS
         </p>
         <div class="actions">
-          <a class="btn primary" href="https://github.com/Andi2312/ZerOS/releases/tag/marmite" target="_blank" rel="noopener">Скачать ZerOS I 1.0 Beta
+          <a class="btn primary" href="#downloads">Скачать ZerOS I 1.0 Beta
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg></a>
           <a class="btn ghost" href="https://github.com/Andi2312/ZerOS" target="_blank" rel="noopener">Исходники на GitHub</a>
         </div>
@@ -370,8 +370,8 @@
           </a>
         </div>
         <div class="stats">
-          <div class="stat"><b data-count="1">0</b><span>Текущих устройств</span></div>
-          <div class="stat"><b><span style="font-size:.55em">Samsung A5 2016</span></b><span>В работе</span></div>
+          <div class="stat"><b data-count="2">0</b><span>Текущих устройств</span></div>
+          <div class="stat"><b>Samsung A5 2016</b><span>Готово · 1.0 Beta 2</span></div>
           <div class="stat"><b>В сборке данных</b><span>AVD, GSI</span></div>
         </div>
       </div>
@@ -457,10 +457,11 @@
 System + boot + vendor</p>
           <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span><span class="chip">1.0 beta</span></div>
         </article>
-        <article class="dev rv">
-          <div class="top"><div><div class="devcode">a5xelte</div><h3>Galaxy A5 2016</h3></div><span class="st work">в работе</span></div>
-          <p>База - официальный LineageOS 17.1 (20220214). Устройство не-treble: прошивка собирается как boot + system, вендор остаётся родным.</p>
-          <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span><span class="chip">boot + system</span></div>
+        <article class="dev rv" style="justify-content:center;background:linear-gradient(150deg,rgba(255,45,111,.14),rgba(37,216,232,.07));border-color:rgba(255,45,111,.35)">
+          <div class="top"><div><div class="devcode">a5xelte</div><h3>Galaxy A5 2016</h3></div><span class="st done">Есть · 1.0 Beta</span></div>
+          <p>Второй живой релиз: Full Zip, I gen, 1.0 Beta 2
+System + boot</p>
+          <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span><span class="chip">1.0 beta</span></div>
         </article>
         <article class="dev rv">
           <div class="top"><div><div class="devcode">gsi</div><h3>Treble GSI · arm64 A-only</h3></div><span class="st work">сборка</span></div>
@@ -492,9 +493,13 @@ System + boot + vendor</p>
     <div class="wrap">
       <span class="kicker rv">Скриншоты</span>
       <h2 class="rv">Как это выглядит на самом деле</h2>
-      <p class="sub rv">Снято прямо с Wileyfox Swift 2 под ZerOS I 1.0 — не рендеры и не макеты.</p>
+      <p class="sub rv">Снято прямо с устройств под ZerOS I 1.0 — не рендеры и не макеты.</p>
 
       <div class="gallery">
+        <figure class="shot-card rv" data-full="img/a5-2026-12-02.jpg">
+          <img src="img/a5-2026-12-02-sm.jpg" alt="Рабочий стол ZerOS на Galaxy A5 2016">
+          <figcaption class="cap">Рабочий стол · Galaxy A5 2016</figcaption>
+        </figure>
         <figure class="shot-card rv" data-full="img/marmite-2026-11-29_10-29.png">
           <img src="img/marmite-2026-11-29_10-29.png" alt="Рабочий стол ZerOS I">
           <figcaption class="cap">Рабочий стол · тема по умолчанию</figcaption>
@@ -522,6 +527,7 @@ System + boot + vendor</p>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
       <span>1.0 beta на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
+      <span>1.0 beta на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
       <span><b>ZerOS</b> · новое</span><span class="sep">◆</span>
@@ -529,6 +535,7 @@ System + boot + vendor</p>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
       <span>1.0 beta на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
+      <span>1.0 beta на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
     </div>
@@ -538,12 +545,12 @@ System + boot + vendor</p>
     <div class="wrap">
       <span class="kicker rv">Установка</span>
       <h2 class="rv">Три шага до ZerOS</h2>
-      <p class="sub rv">Подходит для marmite; для других устройств меняется только канал в Releases. Всё делается в TWRP, ничего не нужно собирать самому.</p>
+      <p class="sub rv">Подходит для marmite и a5xelte; для других устройств меняется только канал в Releases. Всё делается в TWRP, ничего не нужно собирать самому.</p>
 
       <div class="steps">
         <div>
-          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases, файл <code>ZerOS-I-1.0-beta2-marmite-full.zip</code>, ~691 МБ.</p></div></div>
-          <div class="step rv"><div class="num">2</div><div><h4>Установи в TWRP</h4><p>Install → выбери zip. Установщик сам сверит md5 и запишет boot, vendor и system.</p></div></div>
+          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases, файл <code>ZerOS-I-1.0-beta2-marmite-full.zip</code> (~691 МБ) или <code>ZerOS-I-1.0-beta2-a5xelte-full.zip</code> (~498 МБ).</p></div></div>
+          <div class="step rv"><div class="num">2</div><div><h4>Установи в TWRP</h4><p>Install → выбери zip. Установщик сам сверит md5 и запишет boot и system.</p></div></div>
           <div class="step rv"><div class="num">3</div><div><h4>Перезагрузись</h4><p>Первый запуск дольше обычного. Root, если нужен, ставится отдельно — Magisk zip-ом в TWRP.</p></div></div>
         </div>
 
@@ -568,12 +575,13 @@ System + boot + vendor</p>
       <div class="brand">
         <img src="img/zeros-wordmark-outline.svg" alt="ZerOS">
         <p>ZerOS - че я усталп писать уже</p>
-        <p style="font-size:12px;color:#6f7789">Собрано 29 ноября</p>
+        <p style="font-size:12px;color:#6f7789">Собрано 30 ноября</p>
       </div>
       <div>
         <p style="margin:0 0 8px;color:#fff;font-weight:650;font-size:14px">Текущий релиз</p>
-        <p style="margin:0 0 4px;font-size:13.5px">ZerOS I 1.0 Beta 2 · marmite</p>
-        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">690 700 822 байт</p>
+        <p style="margin:0 0 4px;font-size:13.5px">ZerOS I 1.0 Beta 2 · a5xelte</p>
+        <p style="margin:0 0 6px;font-size:13px;color:var(--muted)">522 625 445 байт</p>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">ZerOS I 1.0 Beta 2 · marmite</p>
         <div class="hash">SHA-256: нет брат</div>
       </div>
       <div>
@@ -677,7 +685,7 @@ const GEN = {
   zeros: {
     note: '💀💀💀💀💀💀💀💀💀💀💀',
     rows: [
-      ['Android 10', 'API 29', 'ZerOS <i>I</i>', 'сейчас на Marmite', 1],
+      ['Android 10', 'API 29', 'ZerOS <i>I</i>', 'сейчас на marmite и A5 2016', 1],
       ['Android 11', 'API 30', 'ZerOS <i>II</i>', '', 0],
       ['Android 12', 'API 31 / 32', 'ZerOS <i>III</i>', '', 0],
       ['Android 13', 'API 33', 'ZerOS <i>IV</i>', '', 0],
