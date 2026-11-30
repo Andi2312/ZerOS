@@ -27,7 +27,8 @@ OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-patch.zip' % VERSION)
 
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'direct'))
-from make_zip import BOOT, LABEL, LOGO, THEME, bootanimation  # noqa: E402
+from make_zip import (BOOT, LABEL, LOGO, PERMS, THEME, WALLPAPER,  # noqa: E402
+                      bootanimation)
 from patch_build_prop import patch  # noqa: E402
 
 PAYLOAD = [
@@ -38,6 +39,8 @@ PAYLOAD = [
     'system/product/overlay/ZerOSFont.apk',
     'system/product/overlay/ZerOSShape.apk',
     'system/product/overlay/ZerOSLogo.apk',
+    'system/product/priv-app/MitaWallpaper/MitaWallpaper.apk',
+    'system/product/etc/permissions/privapp-permissions-mitawallpaper.xml',
 ]
 
 
@@ -58,7 +61,8 @@ def add(z, name, src, mode):
 
 
 def main():
-    missing = [p for p in [BOOT, LOGO, LABEL, STOCK] + THEME if not os.path.exists(p)]
+    missing = [p for p in [BOOT, LOGO, LABEL, STOCK, WALLPAPER, PERMS]
+               + THEME if not os.path.exists(p)]
     if missing:
         raise SystemExit('нет ассетов:\n  ' + '\n  '.join(missing))
 
@@ -67,11 +71,17 @@ def main():
         system = os.path.join(stage, 'system')
         overlay = os.path.join(system, 'product', 'overlay')
         media = os.path.join(system, 'media')
+        privapp = os.path.join(system, 'product', 'priv-app', 'MitaWallpaper')
+        perms = os.path.join(system, 'product', 'etc', 'permissions')
         os.makedirs(overlay)
         os.makedirs(media)
+        os.makedirs(privapp)
+        os.makedirs(perms)
 
         for src in THEME + [LOGO, LABEL]:
             shutil.copy2(src, overlay)
+        shutil.copy2(WALLPAPER, privapp)
+        shutil.copy2(PERMS, perms)
         with open(os.path.join(media, 'bootanimation.zip'), 'wb') as f:
             f.write(bootanimation(BOOT, 1080, 1920))
 

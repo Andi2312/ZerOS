@@ -103,6 +103,10 @@ done
 for f in "$SYS"/product/overlay/ZerOS*.apk; do
   [ -f "$f" ] && cp -f "$f" "$BAK/$(basename "$f")"
 done
+for f in product/priv-app/MitaWallpaper/MitaWallpaper.apk \
+         product/etc/permissions/privapp-permissions-mitawallpaper.xml; do
+  [ -f "$SYS/$f" ] && cp -f "$SYS/$f" "$BAK/$(basename "$f")"
+done
 
 ui_print "Copying files..."
 for f in build.prop \
@@ -111,7 +115,9 @@ for f in build.prop \
          product/overlay/ZerOSAccent.apk \
          product/overlay/ZerOSFont.apk \
          product/overlay/ZerOSShape.apk \
-         product/overlay/ZerOSLogo.apk; do
+         product/overlay/ZerOSLogo.apk \
+         product/priv-app/MitaWallpaper/MitaWallpaper.apk \
+         product/etc/permissions/privapp-permissions-mitawallpaper.xml; do
   mkdir -p "$SYS/$(dirname "$f")"
   cp -f "$TMP/system/$f" "$SYS/$f" || die "copy failed: $f"
   case "$f" in

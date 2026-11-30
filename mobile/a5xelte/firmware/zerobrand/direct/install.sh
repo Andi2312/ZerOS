@@ -66,14 +66,32 @@ for apk in "$SYS"/product/overlay/ZerOS*.apk; do
     chcon u:object_r:vendor_overlay_file:s0 "$apk"
 done
 
-# 2. Boot animation. bootanimation reads only stored entries (the payload keeps
+# 2. MitaWallpaper: hidden winter wallpaper app. It needs the privileged
+#    SET_WALLPAPER_COMPONENT, so it lives in priv-app and the permission is
+#    whitelisted (ro.control_privapp_permissions=enforce on this device).
+mkdir -p "$SYS/product/priv-app/MitaWallpaper" "$SYS/product/etc/permissions"
+cp -f "$PAYLOAD/system/product/priv-app/MitaWallpaper/MitaWallpaper.apk" \
+      "$SYS/product/priv-app/MitaWallpaper/MitaWallpaper.apk"
+cp -f "$PAYLOAD/system/product/etc/permissions/privapp-permissions-mitawallpaper.xml" \
+      "$SYS/product/etc/permissions/privapp-permissions-mitawallpaper.xml"
+chown 0:0 "$SYS/product/priv-app/MitaWallpaper" \
+          "$SYS/product/priv-app/MitaWallpaper/MitaWallpaper.apk" \
+          "$SYS/product/etc/permissions/privapp-permissions-mitawallpaper.xml"
+chmod 0755 "$SYS/product/priv-app/MitaWallpaper"
+chmod 0644 "$SYS/product/priv-app/MitaWallpaper/MitaWallpaper.apk" \
+          "$SYS/product/etc/permissions/privapp-permissions-mitawallpaper.xml"
+chcon u:object_r:system_file:s0 "$SYS/product/priv-app/MitaWallpaper" \
+      "$SYS/product/priv-app/MitaWallpaper/MitaWallpaper.apk" \
+      "$SYS/product/etc/permissions/privapp-permissions-mitawallpaper.xml"
+
+# 3. Boot animation. bootanimation reads only stored entries (the payload keeps
 #    them stored) and draws them by desc.txt size, hence 1080x1920.
 cp -f "$PAYLOAD/system/media/bootanimation.zip" "$SYS/media/bootanimation.zip"
 chown 0:0 "$SYS/media/bootanimation.zip"
 chmod 0644 "$SYS/media/bootanimation.zip"
 chcon u:object_r:system_file:s0 "$SYS/media/bootanimation.zip"
 
-# 3. Properties. Keep the stock file next to it: init reads build.prop once at
+# 4. Properties. Keep the stock file next to it: init reads build.prop once at
 #    boot, so the copy is only for reference and for restoring by hand.
 [ -f "$SYS/build.prop.lineage" ] || cp -f "$SYS/build.prop" "$SYS/build.prop.lineage"
 cp -f "$PAYLOAD/system/build.prop" "$SYS/build.prop"
@@ -81,7 +99,7 @@ chown 0:0 "$SYS/build.prop" "$SYS/build.prop.lineage"
 chmod 0600 "$SYS/build.prop" "$SYS/build.prop.lineage"
 chcon u:object_r:system_file:s0 "$SYS/build.prop" "$SYS/build.prop.lineage"
 
-# 4. The Magisk module would shadow everything just written.
+# 5. The Magisk module would shadow everything just written.
 if [ "${KEEP_MODULE:-0}" = "1" ]; then
     touch /data/adb/modules/zerobrand-a5xelte/disable
     echo "module disabled"

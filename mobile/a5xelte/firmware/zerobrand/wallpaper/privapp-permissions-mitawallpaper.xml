@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <!-- MitaWallpaper turns the winter live wallpaper on by itself on
+         1 December; setting a wallpaper component needs this privileged
+         permission. ro.control_privapp_permissions=enforce on a5xelte, so
+         without this file the boot would fail the check. -->
+    <privapp-permissions package="com.zeroc.mitawallpaper">
+        <permission name="android.permission.SET_WALLPAPER_COMPONENT"/>
+    </privapp-permissions>
+</permissions>

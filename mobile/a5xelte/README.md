@@ -27,13 +27,17 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 - Статические RRO-темы и логотип — `/system/product/overlay/ZerOS*.apk` с
   контекстом `vendor_overlay_file`.
 - «О телефоне»: строка «Версия ZerOS», строки «Версия API LineageOS» нет.
+- Скрытые зимние обои: `MitaWallpaper` в `/system/product/priv-app/` +
+  `privapp-permissions-mitawallpaper.xml` в `/system/product/etc/permissions/`
+  (без него `SET_WALLPAPER_COMPONENT` не выдаётся при
+  `ro.control_privapp_permissions=enforce`). 1 декабря приложение само
+  включает живой фон, в остальное время его не видно.
 - Magisk-модуль `zerobrand-a5xelte` удалён; папка `firmware/zerobrand`
   осталась сборщиком, а её zip — запасной вариант установки.
 
-Проверено 01.12.2026 на SM-A510F (LineageOS 17.1, Magisk 31.0): свойства,
-анимация, тема (pink + Rubik + roundedrect), белое «Zeros» в пасхалке и
-«Версия ZerOS» вместо «Версия LineageOS» — всё читается из `/system`, без
-модуля.
+Проверено 02.12.2026 на SM-A510F (LineageOS 17.1): свойства, анимация, тема
+(pink + Rubik + roundedrect), белое «Zeros» в пасхалке, «Версия ZerOS» вместо
+«Версия LineageOS» и зимние обои — всё читается из `/system`, без модуля.
 
 ## Установка
 
@@ -43,16 +47,20 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 python firmware\zerobrand\make_full_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-full.zip` (497 МБ) —
-Install в TWRP, затем Reboot to system. Внутри `system.img` — сырой образ
-раздела `mmcblk0p20` целиком. Установщик стримит его на раздел, убирает
-Magisk-модуль и чистит кеши пакетов.
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-full.zip` (498 МБ) —
+Install в TWRP, затем Reboot to system. Внутри `boot.img` (стоковый
+LineageOS 17.1) и `system.img` — образ раздела с ZerOS. Установщик стримит
+образы на разделы, убирает Magisk-модуль и чистит кеши пакетов.
 
-Boot (ядро LineageOS 17.1) не трогается, отдельного vendor у A5 нет
-(`/vendor` → `/system/vendor`), поэтому этот образ — весь ZerOS.
+После полной установки root от Magisk пропадает: boot перезаписывается
+стоковым. TWRP остаётся, Magisk ставится заново как обычно. Отдельного
+vendor у A5 нет (`/vendor` → `/system/vendor`), поэтому образ system — это
+весь ZerOS.
 
-Сам образ снимается с телефона в TWRP (3 145 728 000 Б) и в git не лежит:
-`*.img` в `.gitignore`, команда снятия — в шапке `make_full_zip.py`.
+Образ снимается с телефона и ужимается до занятого места: раздел
+3 145 728 000 Б, образ 1 266 438 144 Б (1,18 ГБ, с запасом 64 МБ под
+обои). В git образы не лежат (`*.img` в `.gitignore`), команды — в шапке
+`make_full_zip.py` и в `wallpaper/add_to_image.sh`.
 
 Лёгкий вариант — патч-zip (19,5 МБ): те же файлы, но копируются поверх
 работающей системы, без перезаписи раздела.
@@ -61,11 +69,12 @@ Boot (ядро LineageOS 17.1) не трогается, отдельного ven
 python firmware\zerobrand\make_patch_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` — Install в
-TWRP, затем Reboot to system. Установщик распаковывает payload, сверяет его
-md5, монтирует раздел, копирует файлы с нужными правами и контекстами и
-складывает заменяемые файлы в `/sdcard/zerobak-patch-<дата>/`. Если стоит
-старый Magisk-модуль, он удаляется.
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` (19,8 МБ) —
+Install в TWRP, затем Reboot to system. Установщик распаковывает payload,
+сверяет его md5, монтирует раздел, копирует файлы с нужными правами и
+контекстами (включая приложение обоев и whitelist) и складывает заменяемые
+файлы в `/sdcard/zerobak-patch-<дата>/`. Если стоит старый Magisk-модуль, он
+удаляется.
 
 Третий путь — без TWRP, с работающего Android: `direct/install.sh`. Пока
 Android работает, настоящие `/system/product/overlay` и
@@ -104,6 +113,16 @@ adb shell "dd of=/dev/block/mmcblk0p20 bs=4M" < system-20261129.img
 `/sdcard/zerobak-patch-<дата>/`. Полностью вернуть стоковую систему — снова
 прошить LineageOS 17.1.
 
+Boot-образы (32 МБ каждый) лежат в `/sdcard/zeroback/`:
+
+```
+boot-stock.img.gz   стоковый boot LineageOS 17.1 (из бэкапа Magisk)
+boot-magisk.img     boot с Magisk 31.0, снят перед прошивкой полного zip
+```
+
+Вернуть root: `adb shell "dd of=/dev/block/mmcblk0p10 bs=4M" < boot-magisk.img`
+в TWRP. Стоковый boot — так же, из `boot-stock.img` (после `gunzip`).
+
 ## Технические заметки
 
 Кадры анимации общие с marmite (720×1280), но сборщик переписывает
@@ -128,6 +147,13 @@ python firmware\zerobrand\make_full_zip.py
 python firmware\zerobrand\make_patch_zip.py
 python firmware\zerobrand\direct\make_payload.py
 ```
+
+Полному zip нужны `full\boot.img` (стоковый boot LineageOS 17.1) и
+`full\system.img` (образ с ZerOS). Зимние обои добавляются в образ скриптом
+`wallpaper\add_to_image.sh` (в TWRP): он доращивает файл, кладёт
+`MitaWallpaper.apk` в priv-app и whitelist рядом; сам APK собирается в
+marmite — `firmware\zerowallpaper\build.ps1`. Ни образы, ни APK в git не
+лежат.
 
 Запасной путь — Magisk-модуль (для случая, когда system трогать нельзя):
 

@@ -1,22 +1,35 @@
 # -*- coding: utf-8 -*-
 """Build the full ZerOS I TWRP zip for a5xelte (same idea as marmite's full/).
 
-The zip installs the OS by writing a raw system image to the partition:
-system.img is deflated inside the zip and TWRP's unzip streams it straight to
-the block device.
+The zip installs the OS by writing raw images to their partitions: boot.img
+and system.img are deflated inside the zip and TWRP's unzip streams them
+straight to the block devices.
 
-    python make_full_zip.py [system.img]
+    python make_full_zip.py [system.img] [boot.img]
 
-Without arguments it takes full/system.img. The image is the system partition
-itself (3 145 728 000 bytes on a5xelte), so it is not stored in git:
+Without arguments it takes full/system.img and full/boot.img. Neither image is
+stored in git (see .gitignore):
+
+  system.img - the ZerOS system partition, shrunk to its minimum ext4 size
+               (1 132 220 416 bytes instead of the 3 145 728 000-byte
+               partition, so the install writes 1 GB, not 3 GB):
 
     adb reboot recovery
     adb shell 'dd if=/dev/block/platform/13540000.dwmmc0/by-name/SYSTEM \
                     of=/sdcard/system.img bs=4M'
     adb pull /sdcard/system.img full/system.img
 
-a5xelte has no separate vendor partition (/vendor -> /system/vendor), so this
-image is the whole ZerOS; the boot partition stays LineageOS 17.1.
+    then shrink it in TWRP:
+    losetup /dev/block/loop0 /sdcard/system.img
+    e2fsck -f -y /dev/block/loop0
+    resize2fs -M /dev/block/loop0
+    # blocks from tune2fs -l, then cut the file to blocks * 4096 bytes
+
+  boot.img   - stock LineageOS 17.1 boot, taken from Magisk's backup of the
+               original partition (/data/magisk_backup_*/boot.img.gz).
+
+a5xelte has no separate vendor partition (/vendor -> /system/vendor), so
+system.img is all of ZerOS.
 """
 import os
 import shutil
@@ -32,7 +45,7 @@ VERSION = '1.0-beta2'
 OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-full.zip' % VERSION)
 SEVEN_ZIP = r'C:\Program Files (x86)\AOMEI Partition Assistant\7z.exe'
 
-IMAGE = 'system.img'
+IMAGES = ('boot.img', 'system.img')
 
 
 def add(z, name, src, mode):
@@ -45,7 +58,7 @@ def add(z, name, src, mode):
 
 def pack(stage, out):
     if os.path.exists(SEVEN_ZIP):
-        names = ['META-INF', 'README.txt', IMAGE]
+        names = ['META-INF', 'README.txt'] + list(IMAGES)
         cmd = [SEVEN_ZIP, 'a', '-tzip', '-mx=5', '-y', out] + names
         subprocess.run(cmd, cwd=stage, check=True,
                        stdout=subprocess.DEVNULL)
@@ -56,15 +69,21 @@ def pack(stage, out):
             add(z, name, os.path.join(stage, name),
                 0o755 if name.endswith('update-binary') else 0o644)
         add(z, 'README.txt', os.path.join(stage, 'README.txt'), 0o644)
-        add(z, IMAGE, os.path.join(stage, IMAGE), 0o644)
+        for name in IMAGES:
+            add(z, name, os.path.join(stage, name), 0o644)
     return 'zipfile'
 
 
 def main():
-    image = os.path.abspath(sys.argv[1] if len(sys.argv) > 1
-                            else os.path.join(HERE, 'full', IMAGE))
-    if not os.path.exists(image):
-        raise SystemExit('нет образа: %s' % image)
+    overrides = dict(zip(('system.img', 'boot.img'), sys.argv[1:]))
+    sources = [os.path.abspath(overrides.get(name)
+                               or os.path.join(HERE, 'full', name))
+               for name in IMAGES]
+    sizes = []
+    for src in sources:
+        if not os.path.exists(src):
+            raise SystemExit('нет образа: %s' % src)
+        sizes.append(os.path.getsize(src))
 
     stage = tempfile.mkdtemp(prefix='zerofull-')
     try:
@@ -72,14 +91,12 @@ def main():
         shutil.copytree(os.path.join(HERE, 'full', 'META-INF'),
                         os.path.join(stage, 'META-INF'))
 
-        # Hard link instead of a 3 GB copy when both paths are on one volume.
-        link = os.path.join(stage, IMAGE)
-        try:
-            os.link(image, link)
-        except OSError:
-            shutil.copy2(image, link)
-
-        size = os.path.getsize(image)
+        for src, name in zip(sources, IMAGES):
+            link = os.path.join(stage, name)
+            try:
+                os.link(src, link)      # no multi-GB copy on one volume
+            except OSError:
+                shutil.copy2(src, link)
 
         os.makedirs(DIST, exist_ok=True)
         if os.path.exists(OUT):
@@ -88,8 +105,10 @@ def main():
     finally:
         shutil.rmtree(stage, ignore_errors=True)
 
-    print('OK: %s  (%d bytes, image %d bytes, %s)'
-          % (OUT, os.path.getsize(OUT), size, how))
+    print('OK: %s  (%d bytes; %s; %s)'
+          % (OUT, os.path.getsize(OUT),
+             ', '.join('%s %d' % (n, s) for n, s in zip(IMAGES, sizes)),
+             how))
 
 
 if __name__ == '__main__':
