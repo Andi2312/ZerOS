@@ -24,8 +24,9 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
   `ro.build.display.id=Zeros_a5xelte 1.0-beta2 …`,
   `ro.lineage.version=1.0-beta2`, `ro.lineage.releasetype=OFFICIAL`.
 - Загрузочная анимация — `/system/media/bootanimation.zip` на весь экран.
-- Статические RRO-темы и логотип — `/system/product/overlay/ZerOS*.apk` с
-  контекстом `vendor_overlay_file`.
+- Статические RRO-темы, логотип и заголовок обновлятора (вместо «LineageOS» —
+  «ZerOS») — `/system/product/overlay/ZerOS*.apk` с контекстом
+  `vendor_overlay_file`.
 - «О телефоне»: строка «Версия ZerOS», строки «Версия API LineageOS» нет.
 - Скрытые зимние обои: `MitaWallpaper` в `/system/product/priv-app/` +
   `privapp-permissions-mitawallpaper.xml` в `/system/product/etc/permissions/`
@@ -47,7 +48,7 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 python firmware\zerobrand\make_full_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-full.zip` (498 МБ) —
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-full.zip` (497 МБ) —
 Install в TWRP, затем Reboot to system. Внутри `boot.img` (стоковый
 LineageOS 17.1) и `system.img` — образ раздела с ZerOS. Установщик стримит
 образы на разделы, убирает Magisk-модуль и чистит кеши пакетов.
@@ -58,11 +59,11 @@ vendor у A5 нет (`/vendor` → `/system/vendor`), поэтому образ 
 весь ZerOS.
 
 Образ снимается с телефона и ужимается до занятого места: раздел
-3 145 728 000 Б, образ 1 266 438 144 Б (1,18 ГБ, с запасом 64 МБ под
+3 145 728 000 Б, образ 1 195 827 200 Б (1,11 ГБ, с запасом 64 МБ под
 обои). В git образы не лежат (`*.img` в `.gitignore`), команды — в шапке
 `make_full_zip.py` и в `wallpaper/add_to_image.sh`.
 
-Лёгкий вариант — патч-zip (19,8 МБ): те же файлы, но копируются поверх
+Лёгкий вариант — патч-zip (18,9 МБ): те же файлы, но копируются поверх
 работающей системы, без перезаписи раздела. Это внутренний вариант для
 проверок — в релизы он не выкладывается никогда, публикуется только full.
 
@@ -70,7 +71,7 @@ vendor у A5 нет (`/vendor` → `/system/vendor`), поэтому образ 
 python firmware\zerobrand\make_patch_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` (19,8 МБ) —
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` (18,9 МБ) —
 Install в TWRP, затем Reboot to system. Установщик распаковывает payload,
 сверяет его md5, монтирует раздел, копирует файлы с нужными правами и
 контекстами (включая приложение обоев и whitelist) и складывает заменяемые

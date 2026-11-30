@@ -116,6 +116,7 @@ for f in build.prop \
          product/overlay/ZerOSFont.apk \
          product/overlay/ZerOSShape.apk \
          product/overlay/ZerOSLogo.apk \
+         product/overlay/ZerOSUpdater.apk \
          product/priv-app/MitaWallpaper/MitaWallpaper.apk \
          product/etc/permissions/privapp-permissions-mitawallpaper.xml; do
   mkdir -p "$SYS/$(dirname "$f")"

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ZerOS Updater overlay: the stock LineageOS Updater app draws its title from
+     its own resources ("LineageOS\n<version>"), so a static RRO replaces those
+     strings with "ZerOS" instead of re-signing the APK (which would break its
+     signature). Installed in /system/product/overlay by the installer. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.zeroc.updater"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <overlay
+        android:targetPackage="org.lineageos.updater"
+        android:priority="0"
+        android:isStatic="true" />
+    <application
+        android:hasCode="false"
+        android:label="ZerOS" />
+</manifest>

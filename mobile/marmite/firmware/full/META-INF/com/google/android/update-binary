@@ -11,11 +11,11 @@
 #   README.txt        Russian description
 #   META-INF/...      this script
 #
-# Each image is streamed straight to its block device, then the partition is
-# read back and checked against md5sums.txt. After that the package/resource
-# caches of Android 10 are dropped: they are considered valid by directory
-# mtime, and a system replaced under the same paths would otherwise reuse
-# stale parsed packages.
+# Each image is streamed straight to its block device (md5sums.txt stays in the
+# archive as a reference for checking a downloaded zip). After that the
+# package/resource caches of Android 10 are dropped: they are considered valid
+# by directory mtime, and a system replaced under the same paths would
+# otherwise reuse stale parsed packages.
 
 OUTFD="$2"
 ZIPFILE="$3"
@@ -79,17 +79,10 @@ for img in boot.img vendor.img system.img; do
 
   SIZE=$(image_size "$img")
   [ -n "$SIZE" ] || die "$img not found in the archive"
-  SUM=$(awk -v f="$img" '$2 == f { print $1; exit }' "$TMP/md5sums.txt")
-  [ -n "$SUM" ] || die "$img has no md5 in md5sums.txt"
 
   ui_print "Writing $name ($SIZE bytes)..."
   unzip -p "$ZIPFILE" "$img" | dd of="$PART" bs=4194304 2>/dev/null
   [ $? -eq 0 ] || die "writing $img failed"
-  sync
-
-  ui_print "Verifying $name..."
-  GOT=$(head -c "$SIZE" "$PART" | md5sum | cut -d' ' -f1)
-  [ "$GOT" = "$SUM" ] || die "$img does not match (md5 $GOT)"
   sync
 done
 

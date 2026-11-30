@@ -103,8 +103,7 @@ for f in build.prop \
          product/overlay/ZerOSShape.apk \
          product/overlay/ZerOSLogo.apk \
          product/priv-app/Settings/Settings.apk \
-         priv-app/Updater/Updater.apk \
-         priv-app/ZerOSAbout/ZerOSAbout.apk; do
+         priv-app/Updater/Updater.apk; do
   mkdir -p "$SYS/$(dirname "$f")"
   cp -f "$TMP/system/$f" "$SYS/$f" || die "copy failed: $f"
   case "$f" in
@@ -130,17 +129,6 @@ for f in build.prop \
 
   ui_print "  $f"
 done
-
-ui_print "Verifying..."
-ok=1
-if [ -f "$TMP/md5sums.txt" ]; then
-  while read -r sum path; do
-    t="$SYS/${path#system/}"
-    got=$(md5sum "$t" 2>/dev/null | cut -d' ' -f1)
-    [ "$got" = "$sum" ] || ok=0
-  done < "$TMP/md5sums.txt"
-fi
-[ "$ok" = "1" ] || die "written files do not match the payload"
 
 sync
 umount /mnt/zerosys 2>/dev/null

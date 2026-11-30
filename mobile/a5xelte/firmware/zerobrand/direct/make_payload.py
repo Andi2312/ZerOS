@@ -23,7 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from make_zip import (BOOT, LABEL, LOGO, PERMS, THEME, WALLPAPER,  # noqa: E402
+from make_zip import (BOOT, LABEL, LOGO, PERMS, THEME, UPDATER, WALLPAPER,
                       bootanimation)
 from patch_build_prop import patch  # noqa: E402
 
@@ -34,7 +34,7 @@ def main():
     out = os.path.abspath(sys.argv[2] if len(sys.argv) > 2
                           else os.path.join(HERE, 'payload'))
 
-    missing = [p for p in [BOOT, LOGO, LABEL, WALLPAPER, PERMS]
+    missing = [p for p in [BOOT, LOGO, LABEL, UPDATER, WALLPAPER, PERMS]
                + THEME if not os.path.exists(p)]
     if missing:
         raise SystemExit('нет ассетов:\n  ' + '\n  '.join(missing))
@@ -50,7 +50,7 @@ def main():
     os.makedirs(privapp)
     os.makedirs(perms)
 
-    for src in THEME + [LOGO, LABEL]:
+    for src in THEME + [LOGO, LABEL, UPDATER]:
         shutil.copy2(src, overlay)
     shutil.copy2(WALLPAPER, privapp)
     shutil.copy2(PERMS, perms)

@@ -3,7 +3,8 @@
 
 The zip writes ZerOS files straight into /system: properties, boot animation
 and the static overlays. The installer is patch/META-INF/.../update-binary,
-the payload is checked against md5sums.txt after it is written.
+the unpacked payload is checked against md5sums.txt before anything is
+written; there is no check afterwards.
 
     python make_patch_zip.py
 
@@ -27,7 +28,7 @@ OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-patch.zip' % VERSION)
 
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'direct'))
-from make_zip import (BOOT, LABEL, LOGO, PERMS, THEME, WALLPAPER,  # noqa: E402
+from make_zip import (BOOT, LABEL, LOGO, PERMS, THEME, UPDATER, WALLPAPER,
                       bootanimation)
 from patch_build_prop import patch  # noqa: E402
 
@@ -39,6 +40,7 @@ PAYLOAD = [
     'system/product/overlay/ZerOSFont.apk',
     'system/product/overlay/ZerOSShape.apk',
     'system/product/overlay/ZerOSLogo.apk',
+    'system/product/overlay/ZerOSUpdater.apk',
     'system/product/priv-app/MitaWallpaper/MitaWallpaper.apk',
     'system/product/etc/permissions/privapp-permissions-mitawallpaper.xml',
 ]
@@ -61,7 +63,7 @@ def add(z, name, src, mode):
 
 
 def main():
-    missing = [p for p in [BOOT, LOGO, LABEL, STOCK, WALLPAPER, PERMS]
+    missing = [p for p in [BOOT, LOGO, LABEL, UPDATER, STOCK, WALLPAPER, PERMS]
                + THEME if not os.path.exists(p)]
     if missing:
         raise SystemExit('нет ассетов:\n  ' + '\n  '.join(missing))
@@ -78,7 +80,7 @@ def main():
         os.makedirs(privapp)
         os.makedirs(perms)
 
-        for src in THEME + [LOGO, LABEL]:
+        for src in THEME + [LOGO, LABEL, UPDATER]:
             shutil.copy2(src, overlay)
         shutil.copy2(WALLPAPER, privapp)
         shutil.copy2(PERMS, perms)

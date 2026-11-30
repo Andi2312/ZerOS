@@ -35,6 +35,7 @@ LOGO = os.path.join(SHARED, 'logo', 'ZerOSLogo.apk')
 THEME = [os.path.join(SHARED, 'theme', name + '.apk')
          for name in ('ZerOSAccent', 'ZerOSFont', 'ZerOSShape')]
 LABEL = os.path.join(ROOT, 'about', 'ZerOSAbout.apk')
+UPDATER = os.path.join(ROOT, 'updater', 'ZerOSUpdater.apk')
 WALLPAPER = os.path.normpath(os.path.join(SHARED, '..', 'zerowallpaper',
                                           'dist', 'MitaWallpaper.apk'))
 PERMS = os.path.join(ROOT, 'wallpaper',
@@ -61,7 +62,7 @@ def bootanimation(src, width, height):
 
 
 def main():
-    missing = [p for p in [BOOT, LOGO, LABEL, WALLPAPER, PERMS]
+    missing = [p for p in [BOOT, LOGO, LABEL, UPDATER, WALLPAPER, PERMS]
                + THEME if not os.path.exists(p)]
     if missing:
         raise SystemExit('нет ассетов:\n  ' + '\n  '.join(missing))
@@ -74,7 +75,7 @@ def main():
         z.write(os.path.join(ROOT, 'post-fs-data.sh'), 'post-fs-data.sh')
         z.writestr('system/media/bootanimation.zip', bootanimation(BOOT, 1080, 1920))
         z.write(LOGO, 'system/product/overlay/ZerOSLogo.apk')
-        for apk in THEME + [LABEL]:
+        for apk in THEME + [LABEL, UPDATER]:
             z.write(apk, 'system/product/overlay/' + os.path.basename(apk))
         z.write(WALLPAPER, 'system/product/priv-app/MitaWallpaper/MitaWallpaper.apk')
         z.write(PERMS, 'system/product/etc/permissions/'

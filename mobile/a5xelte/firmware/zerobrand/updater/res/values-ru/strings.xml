@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="header_title_text">"ZerOS
+%1$s"</string>
+    <string name="list_build_version">ZerOS %1$s</string>
+    <string name="list_build_version_date">ZerOS %1$s - %2$s</string>
+</resources>
