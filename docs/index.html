@@ -598,7 +598,8 @@ System + boot</p>
 <div class="lb" id="lb"><button aria-label="Закрыть">×</button><img alt="Скриншот"></div>
 <a class="up" id="up" href="#top" aria-label="Наверх">↑</a>
 
-<script src="releases.js?v=20261130212947"></script>
+<script src="releases.js?v=20261130224155"></script>
+<script src="analytics.js?v=20261130"></script>
 <script>
 /* ---------- starfield ---------- */
 (function(){
@@ -788,6 +789,13 @@ const dateEl = document.getElementById('date');
 if (dateEl) dateEl.textContent = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /* ---------- downloads ---------- */
+const dlWord = n => {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return 'скачиваний';
+  if (b === 1) return 'скачивание';
+  if (b >= 2 && b <= 4) return 'скачивания';
+  return 'скачиваний';
+};
 (function(){
   const box = document.getElementById('dlList'), note = document.getElementById('dlNote');
   if (!box) return;
@@ -801,10 +809,10 @@ if (dateEl) dateEl.textContent = new Date().toLocaleDateString('ru-RU', { day: '
   const bytes = n => n.toLocaleString('ru-RU') + ' Б';
   box.innerHTML = data.devices.map(function(d){
     const versions = d.versions.map(function(v, i){
-      return '<a class="dl-ver" href="' + v.url + '" target="_blank" rel="noopener" title="' + v.file + ' · ' + bytes(v.size) + '">' +
+      return '<a class="dl-ver" href="' + v.url + '" target="_blank" rel="noopener" data-file="' + v.file + '" title="' + v.file + ' · ' + bytes(v.size) + '">' +
         '<span class="v">' + v.label + '</span>' +
         (i === 0 ? '<span class="fresh">новое</span>' : '') +
-        '<span class="m">' + mb(v.size) + '</span>' +
+        '<span class="m" data-mb="' + mb(v.size) + '">' + mb(v.size) + (v.downloads > 0 ? ' · ' + v.downloads + ' ' + dlWord(v.downloads) : '') + '</span>' +
         '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>' +
         '</a>';
     }).join('');
@@ -814,6 +822,29 @@ if (dateEl) dateEl.textContent = new Date().toLocaleDateString('ru-RU', { day: '
       '</div>';
   }).join('');
   if (note) note.innerHTML = 'Список собирается из GitHub Releases — <a href="' + all + '" target="_blank" rel="noopener">все каналы и версии</a>.';
+})();
+
+/* ---------- download counters ---------- */
+(function(){
+  if (!window.fetch) return;
+  const links = document.querySelectorAll('.dl-ver[data-file]');
+  if (!links.length) return;
+  fetch('https://api.github.com/repos/Andi2312/ZerOS/releases?per_page=50', {
+    headers: { Accept: 'application/vnd.github+json' }
+  })
+    .then(r => r.ok ? r.json() : null)
+    .then(list => {
+      if (!Array.isArray(list)) return;
+      const counts = {};
+      list.forEach(rel => (rel.assets || []).forEach(a => { counts[a.name] = a.download_count; }));
+      links.forEach(a => {
+        const n = counts[a.getAttribute('data-file')];
+        if (typeof n !== 'number' || n <= 0) return;
+        const m = a.querySelector('.m');
+        if (m) m.textContent = (m.dataset.mb || '') + ' · ' + n + ' ' + dlWord(n);
+      });
+    })
+    .catch(() => {});
 })();
 
 </script>

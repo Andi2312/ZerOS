@@ -63,10 +63,11 @@ foreach ($rel in $releases) {
             $label = $a.name -replace '^ZerOS-I-', '' -replace "-$([regex]::Escape($code))-.*$", '' -replace '-', ' '
         }
         [void]$devices[$code].versions.Add([ordered]@{
-            label = $label
-            file  = $a.name
-            size  = $a.size
-            url   = $a.browser_download_url
+            label     = $label
+            file      = $a.name
+            size      = $a.size
+            downloads = $a.download_count
+            url       = $a.browser_download_url
         })
     }
 }
