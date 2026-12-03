@@ -32,6 +32,8 @@ $Labels = @{
     'ZerOS-I-1.0-marmite-full-beta.zip'   = '1.0 Beta'
     'ZerOS-I-1.0-beta2-marmite-full.zip'  = '1.0 Beta 2 Patch 1'
     'ZerOS-I-1.0-beta2-a5xelte-full.zip'  = '1.0 Beta 2 Patch 1'
+    'ZerOS-I-1.0-beta3-marmite-full.zip'  = '1.0 Beta 3'
+    'ZerOS-I-1.0-beta3-a5xelte-full.zip'  = '1.0 Beta 3'
 }
 
 $json = & $gh api "repos/$Repo/releases?per_page=100" 2>&1 | Out-String
