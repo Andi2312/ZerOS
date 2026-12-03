@@ -1,0 +1,72 @@
+#!/sbin/sh
+#
+# ZerOS I 1.0 beta3 - rollback for the home screen patch (marmite).
+# Removes Lawnchair, its permission files and the recents overlay, so the
+# system goes back to the stock Launcher3 home screen and recents.
+#
+# This zip has no payload: it only deletes files from /system.
+
+OUTFD="$2"
+
+ui_print() {
+  echo "ui_print $1" >&"$OUTFD"
+  echo "ui_print" >&"$OUTFD"
+}
+
+die() {
+  ui_print " "
+  ui_print "ERROR: $1"
+  ui_print "Rollback stopped."
+  exit 1
+}
+
+ui_print "ZerOS I 1.0 beta3 - home patch rollback (marmite)"
+
+PART=/dev/block/bootdevice/by-name/system
+[ -e "$PART" ] || PART=/dev/block/platform/soc/7824900.sdhci/by-name/system
+[ -e "$PART" ] || die "system partition not found"
+
+mkdir -p /mnt/zerosys
+grep -q " /mnt/zerosys " /proc/mounts || mount -o rw "$PART" /mnt/zerosys 2>/dev/null
+
+SYS=""
+for cand in /mnt/zerosys/system /system_root/system /system/system /system; do
+  if [ -f "$cand/build.prop" ] && [ -d "$cand/product/overlay" ]; then
+    SYS="$cand"
+    break
+  fi
+done
+[ -n "$SYS" ] || die "cannot find a mounted system partition"
+ui_print "System: $SYS"
+
+touch "$SYS/.zerotest" 2>/dev/null || {
+  mount -o rw,remount "$SYS" 2>/dev/null
+  mount -o rw,remount "$(dirname "$SYS")" 2>/dev/null
+  mount -o rw,remount /system 2>/dev/null
+  mount -o rw,remount /system_root 2>/dev/null
+  mount -o rw,remount / 2>/dev/null
+  touch "$SYS/.zerotest" 2>/dev/null
+}
+[ -f "$SYS/.zerotest" ] || die "system is not writable"
+rm -f "$SYS/.zerotest"
+
+ui_print "Removing files..."
+for f in etc/permissions/privapp-permissions-lawnchair.xml \
+         etc/sysconfig/lawnchair-hiddenapi-package-whitelist.xml \
+         etc/default-permissions/default-permissions-lawnchair.xml \
+         product/overlay/ZerOSRecents.apk; do
+  rm -f "$SYS/$f"
+  touch "$SYS/$(dirname "$f")" 2>/dev/null
+  ui_print "  $f"
+done
+
+rm -rf "$SYS/priv-app/Lawnchair"
+ui_print "  priv-app/Lawnchair/"
+rm -f /data/system/package_cache/Lawnchair-* 2>/dev/null
+
+sync
+umount /mnt/zerosys 2>/dev/null
+
+ui_print " "
+ui_print "Done. Reboot to system."
+ui_print "Home screen and recents are back to com.android.launcher3."

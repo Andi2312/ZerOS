@@ -21,8 +21,8 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 
 - Свойства ZerOS — в `/system/build.prop` (штатный файл сохранён рядом как
   `build.prop.lineage`): `ro.product.name=Zeros_a5xelte`,
-  `ro.build.display.id=Zeros_a5xelte 1.0-beta2 …`,
-  `ro.lineage.version=1.0-beta2`, `ro.lineage.releasetype=OFFICIAL`.
+  `ro.build.display.id=Zeros_a5xelte 1.0-beta3 …`,
+  `ro.lineage.version=1.0-beta3`, `ro.lineage.releasetype=OFFICIAL`.
 - Загрузочная анимация — `/system/media/bootanimation.zip` на весь экран.
 - Статические RRO-темы, логотип и заголовок обновлятора (вместо «LineageOS» —
   «ZerOS») — `/system/product/overlay/ZerOS*.apk` с контекстом
@@ -36,7 +36,27 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 - Magisk-модуль `zerobrand-a5xelte` удалён; папка `firmware/zerobrand`
   осталась сборщиком, а её zip — запасной вариант установки.
 
-Проверено 02.12.2026 на SM-A510F (LineageOS 17.1): свойства, анимация, тема
+### Beta 3
+
+- ZerOS Home: Lawnchair (`ch.deletescape.lawnchair.ci`) — системный
+  приложение-лаунчер в `/system/priv-app/Lawnchair`, HOME по умолчанию.
+- Recents — QuickStep этого же Lawnchair, оверлеи `ZerOSRecents`/`ZerOSQs`
+  включаются статически (`STATE_ENABLED_STATIC`).
+- Дефолты Beta 3: `clock_seconds=1`, `sysui_nav_bar_inverse=1` (их один раз
+  выставляет `ZerOSSetup` в `/system/priv-app/ZerOSSetup` и отключается),
+  профили системы в `/data/system/profiles.xml`, разрешения Lawnchair из
+  `default-permissions-lawnchair.xml`.
+- Trebuchet удалён из образа: его recents падают на этой сборке, и он
+  конкурирует с ZerOS Home за HOME.
+- Артефакты Beta 3 (Lawnchair, ZerOSRecents/Qs/Setup, XML, `profiles.xml`,
+  исходники ZerOSSetup) лежат в `firmware/zerohome/` — те же файлы, что у
+  marmite; оба сборщика (`zerobrand/make_patch_zip.py`,
+  `make_full_zip.py`) берут их оттуда.
+
+Проверено 03.12.2026 на SM-A510F (LineageOS 17.1, Beta 3): свойства,
+ZerOS Home как HOME, recents QuickStep, все оверлеи `STATE_ENABLED_STATIC`,
+`clock_seconds=1` и `sysui_nav_bar_inverse=1`, профили системы, Trebuchet
+удалён, FATAL EXCEPTION 0. Ранее (02.12.2026): анимация, тема
 (pink + Rubik + roundedrect), белое «Zeros» в пасхалке, «Версия ZerOS» вместо
 «Версия LineageOS» и зимние обои — всё читается из `/system`, без модуля.
 
@@ -48,10 +68,12 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 python firmware\zerobrand\make_full_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-full.zip` (497 МБ) —
-Install в TWRP, затем Reboot to system. Внутри `boot.img` (стоковый
-LineageOS 17.1) и `system.img` — образ раздела с ZerOS. Установщик стримит
-образы на разделы, убирает Magisk-модуль и чистит кеши пакетов.
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta3-a5xelte-full.zip` — Install в
+TWRP, затем Reboot to system. Внутри `boot.img` (стоковый LineageOS 17.1),
+`system.img` — образ раздела с ZerOS и `profiles.xml`. Установщик стримит
+образы на разделы, расширяет файловую систему system до всего раздела,
+подкладывает профили на чистые данные, убирает Magisk-модуль и чистит кеши
+пакетов.
 
 После полной установки root от Magisk пропадает: boot перезаписывается
 стоковым. TWRP остаётся, Magisk ставится заново как обычно. Отдельного
@@ -59,11 +81,12 @@ vendor у A5 нет (`/vendor` → `/system/vendor`), поэтому образ 
 весь ZerOS.
 
 Образ снимается с телефона и ужимается до занятого места: раздел
-3 145 728 000 Б, образ 1 195 827 200 Б (1,11 ГБ, с запасом 64 МБ под
-обои). В git образы не лежат (`*.img` в `.gitignore`), команды — в шапке
+3 145 728 000 Б, образ 1 119 879 168 Б (1,04 ГиБ, 273 408 блоков по 4 КБ).
+Установщик после записи делает `resize2fs` и возвращает ФС на весь раздел.
+В git образы не лежат (`*.img` в `.gitignore`), команды — в шапке
 `make_full_zip.py` и в `wallpaper/add_to_image.sh`.
 
-Лёгкий вариант — патч-zip (18,9 МБ): те же файлы, но копируются поверх
+Лёгкий вариант — патч-zip (26,7 МБ): те же файлы, но копируются поверх
 работающей системы, без перезаписи раздела. Это внутренний вариант для
 проверок — в релизы он не выкладывается никогда, публикуется только full.
 
@@ -71,12 +94,13 @@ vendor у A5 нет (`/vendor` → `/system/vendor`), поэтому образ 
 python firmware\zerobrand\make_patch_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta2-a5xelte-patch.zip` (18,9 МБ) —
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta3-a5xelte-patch.zip` (26,7 МБ) —
 Install в TWRP, затем Reboot to system. Установщик распаковывает payload,
 сверяет его md5, монтирует раздел, копирует файлы с нужными правами и
-контекстами (включая приложение обоев и whitelist) и складывает заменяемые
-файлы в `/sdcard/zerobak-patch-<дата>/`. Если стоит старый Magisk-модуль, он
-удаляется.
+контекстами (Lawnchair, ZerOSSetup, оверлеи, whitelist, дефолтные права),
+подкладывает профили на чистые данные, удаляет Trebuchet и складывает
+заменяемые файлы в `/sdcard/zerobak-patch-<дата>/`. Если стоит старый
+Magisk-модуль, он удаляется.
 
 Третий путь — без TWRP, с работающего Android: `direct/install.sh`. Пока
 Android работает, настоящие `/system/product/overlay` и

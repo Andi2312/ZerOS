@@ -23,7 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = HERE
 DIST = os.path.join(ROOT, 'dist')
 STOCK = os.path.join(ROOT, 'direct', 'build.prop.stock')
-VERSION = '1.0-beta2'
+ZERO = os.path.join(os.path.dirname(ROOT), 'zerohome')
+VERSION = '1.0-beta3'
 OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-patch.zip' % VERSION)
 
 sys.path.insert(0, ROOT)
@@ -41,8 +42,17 @@ PAYLOAD = [
     'system/product/overlay/ZerOSShape.apk',
     'system/product/overlay/ZerOSLogo.apk',
     'system/product/overlay/ZerOSUpdater.apk',
+    'system/product/overlay/ZerOSRecents.apk',
+    'system/product/overlay/ZerOSQs.apk',
     'system/product/priv-app/MitaWallpaper/MitaWallpaper.apk',
     'system/product/etc/permissions/privapp-permissions-mitawallpaper.xml',
+    'system/priv-app/Lawnchair/Lawnchair.apk',
+    'system/priv-app/ZerOSSetup/ZerOSSetup.apk',
+    'system/etc/permissions/privapp-permissions-lawnchair.xml',
+    'system/etc/permissions/privapp-permissions-zerosetup.xml',
+    'system/etc/sysconfig/lawnchair-hiddenapi-package-whitelist.xml',
+    'system/etc/default-permissions/default-permissions-lawnchair.xml',
+    'profiles.xml',
 ]
 
 
@@ -75,15 +85,35 @@ def main():
         media = os.path.join(system, 'media')
         privapp = os.path.join(system, 'product', 'priv-app', 'MitaWallpaper')
         perms = os.path.join(system, 'product', 'etc', 'permissions')
-        os.makedirs(overlay)
-        os.makedirs(media)
-        os.makedirs(privapp)
-        os.makedirs(perms)
+        lawnchair = os.path.join(system, 'priv-app', 'Lawnchair')
+        zerosetup = os.path.join(system, 'priv-app', 'ZerOSSetup')
+        sysperms = os.path.join(system, 'etc', 'permissions')
+        sysconfig = os.path.join(system, 'etc', 'sysconfig')
+        defaults = os.path.join(system, 'etc', 'default-permissions')
+        for d in (overlay, media, privapp, perms, lawnchair, zerosetup,
+                  sysperms, sysconfig, defaults):
+            os.makedirs(d)
 
         for src in THEME + [LOGO, LABEL, UPDATER]:
             shutil.copy2(src, overlay)
         shutil.copy2(WALLPAPER, privapp)
         shutil.copy2(PERMS, perms)
+
+        # ZerOS Home and the Beta 3 defaults: the same artifacts marmite uses.
+        shutil.copy2(os.path.join(ZERO, 'Lawnchair.apk'), lawnchair)
+        shutil.copy2(os.path.join(ZERO, 'ZerOSSetup.apk'), zerosetup)
+        shutil.copy2(os.path.join(ZERO, 'ZerOSRecents.apk'), overlay)
+        shutil.copy2(os.path.join(ZERO, 'ZerOSQs.apk'), overlay)
+        for name in ('privapp-permissions-lawnchair.xml',
+                     'privapp-permissions-zerosetup.xml'):
+            shutil.copy2(os.path.join(ZERO, name), sysperms)
+        shutil.copy2(os.path.join(ZERO,
+                                  'lawnchair-hiddenapi-package-whitelist.xml'),
+                     sysconfig)
+        shutil.copy2(os.path.join(ZERO,
+                                  'default-permissions-lawnchair.xml'),
+                     defaults)
+        shutil.copy2(os.path.join(ZERO, 'profiles.xml'), stage)
         with open(os.path.join(media, 'bootanimation.zip'), 'wb') as f:
             f.write(bootanimation(BOOT, 1080, 1920))
 

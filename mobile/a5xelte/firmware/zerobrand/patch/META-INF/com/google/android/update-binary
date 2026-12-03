@@ -30,8 +30,9 @@ die() {
   exit 1
 }
 
-ui_print "ZerOS I - Samsung Galaxy A5 2016 (a5xelte)"
+ui_print "ZerOS I 1.0 beta3 - Samsung Galaxy A5 2016 (a5xelte)"
 ui_print "System patch: files are written into /system"
+ui_print "Home: ZerOS Home (Lawnchair) + QuickStep recents, ZerOS defaults"
 ui_print " "
 
 TMP=${ZEROTMP:-/tmp/zeropatch}
@@ -95,30 +96,35 @@ rm -f "$SYS/.zerotest"
 BAK="/sdcard/zerobak-patch-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BAK"
 ui_print "Backup of replaced files: $BAK"
-for f in build.prop media/bootanimation.zip; do
+
+FILES="build.prop
+media/bootanimation.zip
+product/overlay/ZerOSAbout.apk
+product/overlay/ZerOSAccent.apk
+product/overlay/ZerOSFont.apk
+product/overlay/ZerOSShape.apk
+product/overlay/ZerOSLogo.apk
+product/overlay/ZerOSUpdater.apk
+product/overlay/ZerOSRecents.apk
+product/overlay/ZerOSQs.apk
+product/priv-app/MitaWallpaper/MitaWallpaper.apk
+product/etc/permissions/privapp-permissions-mitawallpaper.xml
+priv-app/Lawnchair/Lawnchair.apk
+priv-app/ZerOSSetup/ZerOSSetup.apk
+etc/permissions/privapp-permissions-lawnchair.xml
+etc/permissions/privapp-permissions-zerosetup.xml
+etc/sysconfig/lawnchair-hiddenapi-package-whitelist.xml
+etc/default-permissions/default-permissions-lawnchair.xml"
+
+for f in $FILES; do
   if [ -f "$SYS/$f" ]; then
-    cp -f "$SYS/$f" "$BAK/$(basename "$f")"
+    mkdir -p "$BAK/$(dirname "$f")"
+    cp -f "$SYS/$f" "$BAK/$f"
   fi
-done
-for f in "$SYS"/product/overlay/ZerOS*.apk; do
-  [ -f "$f" ] && cp -f "$f" "$BAK/$(basename "$f")"
-done
-for f in product/priv-app/MitaWallpaper/MitaWallpaper.apk \
-         product/etc/permissions/privapp-permissions-mitawallpaper.xml; do
-  [ -f "$SYS/$f" ] && cp -f "$SYS/$f" "$BAK/$(basename "$f")"
 done
 
 ui_print "Copying files..."
-for f in build.prop \
-         media/bootanimation.zip \
-         product/overlay/ZerOSAbout.apk \
-         product/overlay/ZerOSAccent.apk \
-         product/overlay/ZerOSFont.apk \
-         product/overlay/ZerOSShape.apk \
-         product/overlay/ZerOSLogo.apk \
-         product/overlay/ZerOSUpdater.apk \
-         product/priv-app/MitaWallpaper/MitaWallpaper.apk \
-         product/etc/permissions/privapp-permissions-mitawallpaper.xml; do
+for f in $FILES; do
   mkdir -p "$SYS/$(dirname "$f")"
   cp -f "$TMP/system/$f" "$SYS/$f" || die "copy failed: $f"
   case "$f" in
@@ -143,6 +149,38 @@ for f in build.prop \
   ui_print "  $f"
 done
 
+# The LineageOS system profiles live in user data (/data/system/profiles.xml),
+# so they are seeded here: doing it from Android itself would need root. A
+# wiped data partition - the normal clean install - gets the bundled file, an
+# existing one is never touched.
+if grep -q ' /data ' /proc/mounts && [ ! -f /data/system/profiles.xml ]; then
+  mkdir -p /data/system || die "cannot create /data/system"
+  chown 1000:1000 /data/system 2>/dev/null
+  chmod 0775 /data/system 2>/dev/null
+  cp -f "$TMP/profiles.xml" /data/system/profiles.xml || die "cannot seed /data/system/profiles.xml"
+  chown 1000:1000 /data/system/profiles.xml 2>/dev/null
+  chmod 0600 /data/system/profiles.xml 2>/dev/null
+  restorecon /data/system/profiles.xml 2>/dev/null
+  ui_print "  /data/system/profiles.xml"
+else
+  ui_print "  /data/system/profiles.xml: kept as is"
+fi
+
+sync
+
+# Trebuchet is dropped: this LineageOS build's launcher does not request
+# MANAGE_ACTIVITY_STACKS / STATUS_BAR, so its own recents crash, and it would
+# compete with ZerOS Home (Lawnchair) for the HOME role. The whole directory is
+# kept in the backup first.
+for TREB in product/priv-app/TrebuchetQuickStep product/priv-app/Trebuchet; do
+  [ -d "$SYS/$TREB" ] || continue
+  mkdir -p "$BAK/$(dirname "$TREB")"
+  cp -R "$SYS/$TREB" "$BAK/$(dirname "$TREB")/" 2>/dev/null
+  rm -rf "$SYS/$TREB" || die "cannot remove $TREB"
+  rm -f /data/system/package_cache/*Trebuchet* 2>/dev/null
+  ui_print "Removed $TREB (copy in $BAK)"
+done
+
 # The Magisk module would shadow the files just written.
 if [ -d /data/adb/modules/zerobrand-a5xelte ]; then
   rm -rf /data/adb/modules/zerobrand-a5xelte /data/adb/modules_update/zerobrand-a5xelte
@@ -155,3 +193,5 @@ rm -rf "$TMP"
 
 ui_print " "
 ui_print "Done. Reboot to system."
+ui_print "Home screen: ZerOS Home (Lawnchair), recents: QuickStep"
+ui_print "Defaults are applied once, on the first boot."

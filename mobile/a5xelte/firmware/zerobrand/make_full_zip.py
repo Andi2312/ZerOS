@@ -3,7 +3,8 @@
 
 The zip installs the OS by writing raw images to their partitions: boot.img
 and system.img are deflated inside the zip and TWRP's unzip streams them
-straight to the block devices.
+straight to the block devices. profiles.xml seeds the LineageOS system
+profiles on a wiped data partition.
 
     python make_full_zip.py [system.img] [boot.img]
 
@@ -11,19 +12,19 @@ Without arguments it takes full/system.img and full/boot.img. Neither image is
 stored in git (see .gitignore):
 
   system.img - the ZerOS system partition, shrunk to its minimum ext4 size
-               (1 132 220 416 bytes instead of the 3 145 728 000-byte
-               partition, so the install writes 1 GB, not 3 GB):
+               (1 119 879 168 bytes instead of the 3 145 728 000-byte
+               partition, so the install writes 1.1 GB, not 3 GB). The
+               installer grows the filesystem back to the whole partition
+               after writing it:
 
     adb reboot recovery
-    adb shell 'dd if=/dev/block/platform/13540000.dwmmc0/by-name/SYSTEM \
-                    of=/sdcard/system.img bs=4M'
+    adb shell 'umount /system; e2fsck -f -y /dev/block/mmcblk0p20;
+               resize2fs -M /dev/block/mmcblk0p20'
+    # Block count from tune2fs -l, then:
+    adb shell 'dd if=/dev/block/mmcblk0p20 of=/sdcard/system.img \
+                    bs=4096 count=<blocks>'
     adb pull /sdcard/system.img full/system.img
-
-    then shrink it in TWRP:
-    losetup /dev/block/loop0 /sdcard/system.img
-    e2fsck -f -y /dev/block/loop0
-    resize2fs -M /dev/block/loop0
-    # blocks from tune2fs -l, then cut the file to blocks * 4096 bytes
+    adb shell 'resize2fs /dev/block/mmcblk0p20'
 
   boot.img   - stock LineageOS 17.1 boot, taken from Magisk's backup of the
                original partition (/data/magisk_backup_*/boot.img.gz).
@@ -31,6 +32,7 @@ stored in git (see .gitignore):
 a5xelte has no separate vendor partition (/vendor -> /system/vendor), so
 system.img is all of ZerOS.
 """
+import hashlib
 import os
 import shutil
 import subprocess
@@ -41,11 +43,21 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = HERE
 DIST = os.path.join(ROOT, 'dist')
-VERSION = '1.0-beta2'
+ZERO = os.path.join(os.path.dirname(ROOT), 'zerohome')
+VERSION = '1.0-beta3'
 OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-full.zip' % VERSION)
 SEVEN_ZIP = r'C:\Program Files (x86)\AOMEI Partition Assistant\7z.exe'
 
 IMAGES = ('boot.img', 'system.img')
+EXTRA = ('profiles.xml', 'md5sums.txt')
+
+
+def md5(path):
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def add(z, name, src, mode):
@@ -58,7 +70,7 @@ def add(z, name, src, mode):
 
 def pack(stage, out):
     if os.path.exists(SEVEN_ZIP):
-        names = ['META-INF', 'README.txt'] + list(IMAGES)
+        names = ['META-INF', 'README.txt'] + list(EXTRA) + list(IMAGES)
         cmd = [SEVEN_ZIP, 'a', '-tzip', '-mx=5', '-y', out] + names
         subprocess.run(cmd, cwd=stage, check=True,
                        stdout=subprocess.DEVNULL)
@@ -69,6 +81,8 @@ def pack(stage, out):
             add(z, name, os.path.join(stage, name),
                 0o755 if name.endswith('update-binary') else 0o644)
         add(z, 'README.txt', os.path.join(stage, 'README.txt'), 0o644)
+        for name in EXTRA:
+            add(z, name, os.path.join(stage, name), 0o644)
         for name in IMAGES:
             add(z, name, os.path.join(stage, name), 0o644)
     return 'zipfile'
@@ -82,7 +96,7 @@ def main():
     sizes = []
     for src in sources:
         if not os.path.exists(src):
-            raise SystemExit('нет образа: %s' % src)
+            raise SystemExit('missing image: %s' % src)
         sizes.append(os.path.getsize(src))
 
     stage = tempfile.mkdtemp(prefix='zerofull-')
@@ -90,6 +104,7 @@ def main():
         shutil.copy2(os.path.join(HERE, 'full', 'README.txt'), stage)
         shutil.copytree(os.path.join(HERE, 'full', 'META-INF'),
                         os.path.join(stage, 'META-INF'))
+        shutil.copy2(os.path.join(ZERO, 'profiles.xml'), stage)
 
         for src, name in zip(sources, IMAGES):
             link = os.path.join(stage, name)
@@ -97,6 +112,13 @@ def main():
                 os.link(src, link)      # no multi-GB copy on one volume
             except OSError:
                 shutil.copy2(src, link)
+
+        with open(os.path.join(stage, 'md5sums.txt'), 'w',
+                  encoding='utf-8', newline='\n') as f:
+            for src, name in zip(sources, IMAGES):
+                f.write('%s  %s\n' % (md5(src), name))
+            f.write('%s  profiles.xml\n'
+                    % md5(os.path.join(ZERO, 'profiles.xml')))
 
         os.makedirs(DIST, exist_ok=True)
         if os.path.exists(OUT):

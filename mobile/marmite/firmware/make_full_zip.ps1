@@ -8,8 +8,12 @@
   from the LineageOS 17.1 zip), deflated inside the zip; TWRP's unzip
   streams them straight to the block devices (see full/update-binary).
 
-  md5sums.txt is generated here and checked by the installer after writing
-  each partition.
+  profiles.xml (the LineageOS system profiles of the user) is packed next to
+  the images: the installer copies it to /data/system on a wiped data
+  partition, because it lives in user data and is not part of system.img.
+
+  md5sums.txt is generated here and packed next to the images as a reference
+  for checking a downloaded zip; the installer only requires it to be present.
 
 .EXAMPLE
   .\make_full_zip.ps1 -SystemImg C:\work\zos\system.img `
@@ -20,6 +24,7 @@ param(
     [Parameter(Mandatory = $true)][string]$SystemImg,
     [Parameter(Mandatory = $true)][string]$BootImg,
     [Parameter(Mandatory = $true)][string]$VendorImg,
+    [string]$ProfilesXml = '',
     [string]$Version = '1.0',
     [string]$Out = ''
 )
@@ -28,10 +33,12 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sevenZip = 'C:\Program Files (x86)\AOMEI Partition Assistant\7z.exe'
 
+if (-not $ProfilesXml) { $ProfilesXml = Join-Path $here 'zerohome\profiles.xml' }
+
 if (-not $Out) {
     $Out = Join-Path $here ("dist\ZerOS-I-{0}-marmite-full.zip" -f $Version)
 }
-foreach ($f in @($SystemImg, $BootImg, $VendorImg)) {
+foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml)) {
     if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" }
 }
 if (-not (Test-Path -LiteralPath $sevenZip)) { throw "missing 7z: $sevenZip" }
@@ -47,7 +54,12 @@ try {
     Copy-Item -LiteralPath (Join-Path $here 'full\META-INF\com\google\android\updater-script') $meta
 
     # Hard links instead of 3.5 GB copies when the paths are on one volume.
-    $pairs = [ordered]@{ 'boot.img' = $BootImg; 'vendor.img' = $VendorImg; 'system.img' = $SystemImg }
+    $pairs = [ordered]@{
+        'boot.img'     = $BootImg
+        'vendor.img'   = $VendorImg
+        'system.img'   = $SystemImg
+        'profiles.xml' = $ProfilesXml
+    }
     $sums = foreach ($name in $pairs.Keys) {
         $link = Join-Path $stage $name
         try {
@@ -68,7 +80,7 @@ try {
 
     Push-Location $stage
     try {
-        & $sevenZip a -tzip -mx=5 -y $Out 'META-INF' 'README.txt' 'md5sums.txt' 'boot.img' 'vendor.img' 'system.img' | Out-Null
+        & $sevenZip a -tzip -mx=5 -y $Out 'META-INF' 'README.txt' 'md5sums.txt' 'boot.img' 'vendor.img' 'system.img' 'profiles.xml' | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "7z failed with $LASTEXITCODE" }
     }
     finally {

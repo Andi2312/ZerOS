@@ -1,0 +1,180 @@
+#!/sbin/sh
+#
+# ZerOS I 1.0 beta3 - system patch for Wileyfox Swift 2 (marmite).
+# Installs Lawnchair as a system launcher and makes its QuickStep activity
+# the system recents provider, through a static RRO overlay preinstalled in
+# /system/product/overlay. The two secure settings that have no resource
+# defaults are seeded once by a tiny system app (ZerOSSetup), the LineageOS
+# system profiles are copied into /data during the install. No Magisk, no
+# modules.
+#
+# Zip layout:
+#   system/...        files exactly as they must appear in /system
+#   profiles.xml      /data/system/profiles.xml for a wiped data partition
+#   md5sums.txt       checksums of the payload (system/... paths)
+#   META-INF/...      this script
+#
+# The system partition root on marmite is mounted at / by Android and its
+# files live in /<root>/system. TWRP may mount it at /system or
+# /system_root, so the script mounts the block device itself and looks for
+# the directory that actually contains build.prop and product/overlay.
+
+OUTFD="$2"
+ZIPFILE="$3"
+
+ui_print() {
+  echo "ui_print $1" >&"$OUTFD"
+  echo "ui_print" >&"$OUTFD"
+}
+
+die() {
+  ui_print " "
+  ui_print "ERROR: $1"
+  ui_print "Install stopped."
+  exit 1
+}
+
+ui_print "ZerOS I 1.0 beta3 - Wileyfox Swift 2 (marmite)"
+ui_print "Home screen: ZerOS Home (Lawnchair) + QuickStep recents"
+ui_print "Defaults: clock seconds, all status bar icons, inverted nav buttons,"
+ui_print "          quick settings tiles, system profiles, launcher permissions"
+ui_print " "
+
+TMP=${ZEROHOMETMP:-/tmp/zerohome}
+rm -rf "$TMP"
+mkdir -p "$TMP" || die "cannot create $TMP"
+
+ui_print "Unpacking payload..."
+( cd "$TMP" && unzip -o "$ZIPFILE" >/dev/null 2>&1 ) || die "unzip failed"
+[ -f "$TMP/system/priv-app/Lawnchair/Lawnchair.apk" ] || die "payload has no system/priv-app/Lawnchair/Lawnchair.apk"
+
+if [ -f "$TMP/md5sums.txt" ]; then
+  ( cd "$TMP" && md5sum -c md5sums.txt >/dev/null 2>&1 ) || die "payload is damaged (md5 mismatch)"
+fi
+
+PART=/dev/block/bootdevice/by-name/system
+[ -e "$PART" ] || PART=/dev/block/platform/soc/7824900.sdhci/by-name/system
+[ -e "$PART" ] || die "system partition not found"
+
+mkdir -p /mnt/zerosys
+grep -q " /mnt/zerosys " /proc/mounts || mount -o rw "$PART" /mnt/zerosys 2>/dev/null
+
+SYS=""
+for cand in /mnt/zerosys/system /system_root/system /system/system /system; do
+  if [ -f "$cand/build.prop" ] && [ -d "$cand/product/overlay" ]; then
+    SYS="$cand"
+    break
+  fi
+done
+
+if [ -z "$SYS" ]; then
+  mount -o rw,remount /system 2>/dev/null
+  mount -o rw,remount /system_root 2>/dev/null
+  mount -o rw,remount / 2>/dev/null
+  for cand in /system_root/system /system/system /system; do
+    if [ -f "$cand/build.prop" ] && [ -d "$cand/product/overlay" ]; then
+      SYS="$cand"
+      break
+    fi
+  done
+fi
+
+[ -n "$SYS" ] || die "cannot find a mounted system partition"
+ui_print "System: $SYS"
+
+touch "$SYS/.zerotest" 2>/dev/null || {
+  mount -o rw,remount "$SYS" 2>/dev/null
+  mount -o rw,remount "$(dirname "$SYS")" 2>/dev/null
+  mount -o rw,remount /system 2>/dev/null
+  mount -o rw,remount /system_root 2>/dev/null
+  mount -o rw,remount / 2>/dev/null
+  touch "$SYS/.zerotest" 2>/dev/null
+}
+[ -f "$SYS/.zerotest" ] || die "system is not writable"
+rm -f "$SYS/.zerotest"
+
+BAK="/sdcard/zerobak-home-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BAK"
+ui_print "Backup of replaced files: $BAK"
+
+FILES="priv-app/Lawnchair/Lawnchair.apk
+etc/permissions/privapp-permissions-lawnchair.xml
+etc/permissions/privapp-permissions-zerosetup.xml
+etc/sysconfig/lawnchair-hiddenapi-package-whitelist.xml
+etc/default-permissions/default-permissions-lawnchair.xml
+priv-app/ZerOSSetup/ZerOSSetup.apk
+product/overlay/ZerOSRecents.apk
+product/overlay/ZerOSQs.apk"
+
+for f in $FILES; do
+  if [ -f "$SYS/$f" ]; then
+    mkdir -p "$BAK/$(dirname "$f")"
+    cp -f "$SYS/$f" "$BAK/$f"
+  fi
+done
+
+ui_print "Copying files..."
+for f in $FILES; do
+  mkdir -p "$SYS/$(dirname "$f")"
+  cp -f "$TMP/system/$f" "$SYS/$f" || die "copy failed: $f"
+  chmod 644 "$SYS/$f"
+  chown 0:0 "$SYS/$f" 2>/dev/null
+  case "$f" in
+    product/overlay/*) CTX=u:object_r:vendor_overlay_file:s0 ;;
+    *)                 CTX=u:object_r:system_file:s0 ;;
+  esac
+  command -v chcon >/dev/null 2>&1 && chcon "$CTX" "$SYS/$f" 2>/dev/null
+
+  # Android caches the parsed package of a system app in
+  # /data/system/package_cache and treats the entry as valid while the app
+  # directory's mtime is not newer than the cache file. Overwriting a file in
+  # place keeps the directory mtime, so a stale entry would be reused and the
+  # app would crash on first boot. Refresh the directory mtime and drop the
+  # matching cache entry.
+  appdir=$(dirname "$f")
+  touch "$SYS/$appdir" 2>/dev/null
+  rm -f "/data/system/package_cache/$(basename "$appdir")-"* 2>/dev/null
+
+  ui_print "  $f"
+done
+
+# The LineageOS system profiles live in user data (/data/system/profiles.xml),
+# so they are seeded here: doing it from Android itself would need root. A
+# wiped data partition - the normal clean install - gets the bundled file, an
+# existing one is never touched.
+if grep -q ' /data ' /proc/mounts && [ ! -f /data/system/profiles.xml ]; then
+  mkdir -p /data/system || die "cannot create /data/system"
+  chown 1000:1000 /data/system 2>/dev/null
+  chmod 0775 /data/system 2>/dev/null
+  cp -f "$TMP/profiles.xml" /data/system/profiles.xml || die "cannot seed /data/system/profiles.xml"
+  chown 1000:1000 /data/system/profiles.xml 2>/dev/null
+  chmod 0600 /data/system/profiles.xml 2>/dev/null
+  restorecon /data/system/profiles.xml 2>/dev/null
+  ui_print "  /data/system/profiles.xml"
+else
+  ui_print "  /data/system/profiles.xml: kept as is"
+fi
+
+sync
+
+# Trebuchet is dropped from the system image: this LineageOS build's launcher
+# does not request MANAGE_ACTIVITY_STACKS / STATUS_BAR, so its own recents
+# crash, and it would compete with Lawnchair for the HOME role. The whole
+# directory is kept in the backup first.
+for TREB in product/priv-app/TrebuchetQuickStep product/priv-app/Trebuchet; do
+  [ -d "$SYS/$TREB" ] || continue
+  mkdir -p "$BAK/$(dirname "$TREB")"
+  cp -R "$SYS/$TREB" "$BAK/$(dirname "$TREB")/" 2>/dev/null
+  rm -rf "$SYS/$TREB" || die "cannot remove $TREB"
+  rm -f /data/system/package_cache/*Trebuchet* 2>/dev/null
+  ui_print "Removed $TREB (copy in $BAK)"
+done
+
+sync
+umount /mnt/zerosys 2>/dev/null
+rm -rf "$TMP"
+
+ui_print " "
+ui_print "Done. Reboot to system."
+ui_print "Home screen: ZerOS Home (Lawnchair), recents: QuickStep"
+ui_print "Defaults are applied once, on the first boot of a fresh /data."

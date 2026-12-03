@@ -6,6 +6,7 @@
 # Zip layout:
 #   boot.img          raw stock LineageOS 17.1 boot image
 #   system.img        raw ZerOS system image (shrunk ext4)
+#   profiles.xml      /data/system/profiles.xml for a wiped data partition
 #   README.txt        Russian description
 #   META-INF/...      this script
 #
@@ -68,7 +69,7 @@ image_size() {
   unzip -l "$ZIPFILE" | awk -v f="$1" '$NF == f { print $1; exit }'
 }
 
-ui_print "ZerOS I - Samsung Galaxy A5 2016 (a5xelte)"
+ui_print "ZerOS I 1.0 beta3 - Samsung Galaxy A5 2016 (a5xelte)"
 ui_print "Full install: boot, system"
 ui_print " "
 
@@ -89,6 +90,33 @@ for img in boot.img system.img; do
     || die "writing $img failed"
   sync
 done
+
+# system.img is shrunk to the minimum ext4 size so the archive stays small;
+# grow the filesystem back to the whole partition after writing it.
+part_of system || die "system partition not found"
+if command -v resize2fs >/dev/null 2>&1; then
+  ui_print "Growing system filesystem..."
+  resize2fs "$PART" >/dev/null 2>&1 \
+    || ui_print "WARNING: resize2fs failed, system stays at image size"
+  sync
+fi
+
+# The LineageOS system profiles live in user data (/data/system/profiles.xml),
+# so they are seeded here: after a data wipe the file is gone. An existing one
+# is never touched.
+if grep -q ' /data ' /proc/mounts && [ ! -f /data/system/profiles.xml ]; then
+  ui_print "Seeding system profiles..."
+  mkdir -p /data/system
+  unzip -p "$ZIPFILE" profiles.xml > /data/system/profiles.xml 2>/dev/null
+  if [ -s /data/system/profiles.xml ]; then
+    chown 1000:1000 /data/system/profiles.xml 2>/dev/null
+    chmod 0600 /data/system/profiles.xml 2>/dev/null
+    restorecon /data/system/profiles.xml 2>/dev/null
+  else
+    rm -f /data/system/profiles.xml
+    ui_print "WARNING: profiles.xml is missing in the archive"
+  fi
+fi
 
 # The Magisk module would shadow the files just written.
 if [ -d /data/adb/modules/zerobrand-a5xelte ]; then

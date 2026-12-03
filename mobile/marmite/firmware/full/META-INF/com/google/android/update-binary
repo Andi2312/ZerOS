@@ -8,6 +8,7 @@
 #   boot.img          raw image for the boot partition
 #   vendor.img        raw image for the vendor partition
 #   system.img        raw image for the system partition
+#   profiles.xml      /data/system/profiles.xml for a wiped data partition
 #   README.txt        Russian description
 #   META-INF/...      this script
 #
@@ -92,6 +93,25 @@ if [ -d /data/system/package_cache ]; then
 fi
 if [ -d /data/resource-cache ]; then
   rm -rf /data/resource-cache/* 2>/dev/null
+fi
+
+# The LineageOS system profiles live in user data, so they are seeded from the
+# archive: after a data wipe /data/system/profiles.xml is gone. An existing
+# file is never touched.
+if grep -q ' /data ' /proc/mounts && [ ! -f /data/system/profiles.xml ]; then
+  ui_print "Seeding system profiles..."
+  mkdir -p /data/system || die "cannot create /data/system"
+  chown 1000:1000 /data/system 2>/dev/null
+  chmod 0775 /data/system 2>/dev/null
+  unzip -p "$ZIPFILE" profiles.xml > /data/system/profiles.xml 2>/dev/null
+  if [ -s /data/system/profiles.xml ]; then
+    chown 1000:1000 /data/system/profiles.xml 2>/dev/null
+    chmod 0600 /data/system/profiles.xml 2>/dev/null
+    restorecon /data/system/profiles.xml 2>/dev/null
+  else
+    rm -f /data/system/profiles.xml
+    ui_print "WARNING: profiles.xml is missing in the archive"
+  fi
 fi
 
 rm -rf "$TMP"
