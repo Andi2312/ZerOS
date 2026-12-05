@@ -48,37 +48,3 @@
   родные Lineage, splash-экран загрузчика (логотип Wileyfox) не тронут. Своих
   иконок и своей темы для лаунчера пока нет — это планы на Beta 4.
 
-## Что в папке
-
-`firmware/` — `flash_los.ps1` и заметки: разблокировка, TWRP, Magisk, прошивка
-LineageOS; сборка оформления (`zerobrand`, `zerosettings`, `zeroupdater`,
-`zerocabout` — приложение «О телефоне»), `make_full_zip.ps1` — полный zip
-системы для TWRP и `make_patch_zip.ps1` — патч-zip только с изменёнными
-файлами.
-
-`firmware/zerohome/` — домашний экран и дефолты ZerOS: системный Lawnchair,
-whitelist привилегированных и опасных прав, статические RRO recents и шторки,
-одноразовый сид настроек (`app/`). Сборка — `build_zerohome.py`,
-`app/build_app.ps1` и `make_zerohome_zip.ps1`, откат — `make_zerohome_rollback.ps1`
-(его zip не публикуется, это страховка для тестов).
-
-`home/` — заметка о домашнем экране: эксперименты с лаунчерами (HomeWatch,
-ZerHome) удалены, их исходники остались в истории git.
-
-## Рут
-
-Root (Magisk) больше не нужен для оформления: файлы лежат в `/system` и
-работают без него. Модули `zerobrand`, `zerosettings`, `zeroupdater` не
-установлены — их папки в `firmware/` остались сборщиками файлов. Лаунчеру root
-не нужен.
-
-## Как прошивали
-
-Полный порядок — в `firmware/README.md`. Кратко: разблокировка загрузчика →
-TWRP с datafix → LineageOS 17.1 через `flash_los.ps1` → Magisk 31.0 →
-оформление ZerOS: полный zip системы в TWRP (или патч-zip поверх LineageOS) →
-домашний экран: патч `firmware/zerohome` в TWRP, при первой загрузке выбрать
-ZerOS Home (Lawnchair) домашним приложением.
-
-Не трогаем: `preloader`, `lk`, `seccfg`, раздел `recovery` (TWRP остаётся
-рабочим).
