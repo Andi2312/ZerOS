@@ -61,12 +61,16 @@ default-permissions выдаёт Lawnchair все опасные (runtime) пр�
 config_lockDayNightMode: переключить её может только приложение с
 MODIFY_DAY_NIGHT_MODE. Всё это пишет ZerOSSetup.apk — платформенно
 подписанный priv-app с WRITE_SECURE_SETTINGS и MODIFY_DAY_NIGHT_MODE. Он
-ловит BOOT_COMPLETED и добивает только недостающее: два
-Settings.Secure.putInt (clock_seconds, sysui_nav_bar_inverse) и
-UiModeManager.setNightMode(MODE_NIGHT_YES), если ui_night_mode и
-ui_night_mode_override ещё не заданы. Уже выставленные значения не
-перетираются, поэтому ручной выбор (в том числе светлой темы) сохраняется.
-Если сбросить данные приложения, сид повторится к месту.
+ловит BOOT_COMPLETED и сразу пишет недостающие clock_seconds и
+sysui_nav_bar_inverse. Тёмную тему на первой загрузке включить нельзя:
+UiModeManagerService отказывает, пока не завершён мастер настройки, а
+BOOT_COMPLETED приходит раньше. Поэтому приложение повторяет попытку через
+AlarmManager (раз в 15 секунд, до 30 минут), ждёт user_setup_complete=1,
+затем пишет ui_night_mode/ui_night_mode_override, вызывает
+setNightMode(MODE_NIGHT_YES) и проверяет результат. Одноразовый флаг в
+данных приложения закрывает цикл: ручной выбор, в том числе светлой темы,
+после этого не перетирается. Если сбросить данные приложения, сид
+повторится к месту.
 
 icon_blacklist писать не нужно: пустое значение и есть дефолт, все значки
 показываются. Плитки шторки задаёт ZerOSQs.apk.
@@ -97,7 +101,7 @@ classes.dex в apk -> zipalign -> apksigner платформенным ключ�
   Lawnchair.apk     md5 d341f2af14b8afd35d13688bf9e95d55 (копия исходника)
   ZerOSRecents.apk  md5 d92799cfa6fce4da93644e9e2540d534
   ZerOSQs.apk       md5 307aa7858496886d968f38830e045a75
-  ZerOSSetup.apk    md5 fd425f16d9e7eba4d77c7dec0c44b363
+  ZerOSSetup.apk    md5 53ac779f035171787dc8c0a75d008439
   profiles.xml      md5 6f58dc48816c9d1e273e031e44c921e8
 
 Установка

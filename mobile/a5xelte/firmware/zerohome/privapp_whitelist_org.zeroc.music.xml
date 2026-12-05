@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ZerOS Music (recolored LineageOS Eleven) privileged permissions -->
+<permissions>
+    <privapp-permissions package="org.zeroc.music">
+        <permission name="android.permission.WRITE_MEDIA_STORAGE"/>
+    </privapp-permissions>
+</permissions>

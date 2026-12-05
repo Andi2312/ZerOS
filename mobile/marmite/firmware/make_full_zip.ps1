@@ -12,6 +12,14 @@
   the images: the installer copies it to /data/system on a wiped data
   partition, because it lives in user data and is not part of system.img.
 
+  ZerOSSetup.apk travels in the archive too: the installer replaces the copy
+  inside system.img, so the dark-theme retry is present even in an older image.
+
+  Magisk.apk (the manager app) is optional. The boot image of Beta 4 is already
+  Magisk-patched (ZerOS Lab needs root for fonts, the boot animation, the accent
+  overlay and the icon pack); packing the app lets the installer drop it into
+  /system/app, so the root prompt still exists after a data wipe.
+
   md5sums.txt is generated here and packed next to the images as a reference
   for checking a downloaded zip; the installer only requires it to be present.
 
@@ -27,6 +35,9 @@ param(
     [string]$ProfilesXml = '',
     [string]$ZerOSLabApk = '',
     [string]$ZerOSShapeApk = '',
+    [string]$ZerOSSetupApk = '',
+    [string]$SetupPermissionsXml = '',
+    [string]$MagiskApk = '',
     [string]$Version = '1.0',
     [string]$Out = ''
 )
@@ -37,15 +48,20 @@ $sevenZip = 'C:\Program Files (x86)\AOMEI Partition Assistant\7z.exe'
 
 if (-not $ProfilesXml) { $ProfilesXml = Join-Path $here 'zerohome\profiles.xml' }
 if (-not $ZerOSShapeApk) { $ZerOSShapeApk = Join-Path $here 'zerobrand\theme\ZerOSShape.apk' }
+if (-not $ZerOSSetupApk) { $ZerOSSetupApk = Join-Path $here 'zerohome\ZerOSSetup.apk' }
+if (-not $SetupPermissionsXml) { $SetupPermissionsXml = Join-Path $here 'zerohome\privapp-permissions-zerosetup.xml' }
 
 if (-not $Out) {
     $Out = Join-Path $here ("dist\ZerOS-I-{0}-marmite-full.zip" -f $Version)
 }
-foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml)) {
+foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml, $ZerOSSetupApk, $SetupPermissionsXml)) {
     if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" }
 }
 if ($ZerOSLabApk -and -not (Test-Path -LiteralPath $ZerOSLabApk)) {
     throw "missing $ZerOSLabApk"
+}
+if ($MagiskApk -and -not (Test-Path -LiteralPath $MagiskApk)) {
+    throw "missing $MagiskApk"
 }
 if (-not (Test-Path -LiteralPath $ZerOSShapeApk)) { throw "missing $ZerOSShapeApk" }
 if (-not (Test-Path -LiteralPath $sevenZip)) { throw "missing 7z: $sevenZip" }
@@ -69,6 +85,9 @@ try {
     }
     if ($ZerOSLabApk) { $pairs['ZerOSLab.apk'] = $ZerOSLabApk }
     $pairs['ZerOSShape.apk'] = $ZerOSShapeApk
+    $pairs['ZerOSSetup.apk'] = $ZerOSSetupApk
+    $pairs['privapp-permissions-zerosetup.xml'] = $SetupPermissionsXml
+    if ($MagiskApk) { $pairs['Magisk.apk'] = $MagiskApk }
     $sums = foreach ($name in $pairs.Keys) {
         $link = Join-Path $stage $name
         try {
@@ -92,6 +111,9 @@ try {
         $zipItems = @('META-INF', 'README.txt', 'md5sums.txt', 'boot.img', 'vendor.img', 'system.img', 'profiles.xml')
         if ($ZerOSLabApk) { $zipItems += 'ZerOSLab.apk' }
         $zipItems += 'ZerOSShape.apk'
+        $zipItems += 'ZerOSSetup.apk'
+        $zipItems += 'privapp-permissions-zerosetup.xml'
+        if ($MagiskApk) { $zipItems += 'Magisk.apk' }
         & $sevenZip a -tzip -mx=5 -y $Out @zipItems | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "7z failed with $LASTEXITCODE" }
     }

@@ -310,6 +310,24 @@
     opacity:0;transform:translateY(12px);pointer-events:none;transition:.3s}
   .up.on{opacity:1;transform:none;pointer-events:auto}
 
+  /* changelog */
+  .cl{position:relative;margin-top:42px;padding-left:28px}
+  .cl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;
+    background:linear-gradient(180deg,var(--pink),var(--violet),var(--cyan));opacity:.5}
+  .rel{position:relative;padding:0 0 32px 8px}
+  .rel:last-child{padding-bottom:0}
+  .rel::before{content:"";position:absolute;left:-27px;top:6px;width:14px;height:14px;border-radius:50%;
+    background:var(--ink);border:2px solid rgb(var(--pink-rgb) / .8);box-shadow:0 0 0 4px rgb(var(--pink-rgb) / .1)}
+  .rel h3{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rel .tag{font-size:10.5px;padding:3px 9px;border-radius:999px;letter-spacing:.05em;text-transform:uppercase;
+    background:rgb(var(--pink-rgb) / .16);border:1px solid rgb(var(--pink-rgb) / .45);
+    color:color-mix(in srgb,var(--pink) 25%,#fff);font-weight:650}
+  .rel .date{font-size:12px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .rel ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13.8px;line-height:1.75}
+  .rel ul li::marker{color:var(--pink)}
+  .rel ul li b{color:#e7ebf4;font-weight:600}
+  @media(max-width:720px){.cl{padding-left:24px}}
+
 :root{
   --pink:#ff2d6f;--pink-rgb:255 45 111;
   --pink-soft:#ff6b9d;--pink-soft-rgb:255 107 157;
@@ -334,6 +352,7 @@
     <a href="#devices">Устройства</a>
     <a href="#gallery">Галерея</a>
     <a href="#install">Установка</a>
+    <a href="#changelog">Changelog</a>
   </nav>
   <a class="cta" href="#downloads">Скачать 💀💀</a>
 </header>
@@ -371,7 +390,7 @@
         </div>
         <div class="stats">
           <div class="stat"><b data-count="2">0</b><span>Текущих устройств</span></div>
-          <div class="stat"><b>Samsung A5 2016</b><span>Готово · 1.0 Beta 3</span></div>
+          <div class="stat"><b>Samsung A5 2016</b><span>Готово · 1.0 Beta 4</span></div>
           <div class="stat"><b>В сборке данных</b><span>AVD, GSI</span></div>
         </div>
       </div>
@@ -402,6 +421,73 @@
     </div>
   </section>
 
+<section id="changelog">
+    <div class="wrap">
+      <span class="kicker rv">История версий</span>
+      <h2 class="rv">Changelog</h2>
+      <p class="sub rv">Всё, что менялось в каждой бете — от первой до текущей.</p>
+
+      <div class="cl rv">
+        <article class="rel">
+          <h3>ZerOS I 1.0 Beta 4 <span class="tag">текущая</span></h3>
+          <div class="date">5 декабря 2026 · marmite, a5xelte</div>
+          <ul>
+            <li><b>ZerOS Lab</b> — фурри-режим: обои, фиолетовый акцент, иконки, загрузочная анимация и шрифт Comic Relief</li>
+            <li>Обратный диалог в ZerOS Lab возвращает обычный вид: обои, акцент, иконки, шрифт и анимацию</li>
+            <li>После отключения режима возвращаются живые обои ZerOS</li>
+            <li>Встроенный почтовый клиент Email удалён, вместо него предустановлен ZerOS Lab</li>
+            <li>У системных диалогов убраны закругления (радиус 1)</li>
+            <li>Музыка перекрашена под ZerOS</li>
+            <li><b>Magisk уже внутри</b>: после чистой прошивки Lab сразу может менять шрифт, анимацию и иконки</li>
+          </ul>
+        </article>
+
+        <article class="rel">
+          <h3>ZerOS I 1.0 Beta 3</h3>
+          <div class="date">3 декабря 2026 · marmite, a5xelte</div>
+          <ul>
+            <li>Системный <b>Lawnchair</b> вместо стандартного лаунчера</li>
+            <li>QuickStep из Lawnchair как экран недавних приложений</li>
+            <li>Обновлённые обои и оформление системы</li>
+            <li>Сборка для Galaxy A5 2016</li>
+          </ul>
+        </article>
+
+        <article class="rel">
+          <h3>ZerOS I 1.0 Beta 2 Patch 1</h3>
+          <div class="date">30 ноября 2026 · marmite, a5xelte</div>
+          <ul>
+            <li>ZerOS появился в приложении «Обновления»</li>
+            <li>Установщики больше не делают пост-проверку записи — меньше ложных ошибок</li>
+            <li>Исправления стабильности прошивки</li>
+          </ul>
+        </article>
+
+        <article class="rel">
+          <h3>ZerOS I 1.0 Beta 2</h3>
+          <div class="date">30 ноября 2026 · marmite, a5xelte</div>
+          <ul>
+            <li>Новый логотип в пасхалке</li>
+            <li>Скрытые зимние обои отдельным приложением</li>
+            <li>Обновлённые установщики и README</li>
+            <li>Первая сборка для Galaxy A5 2016</li>
+          </ul>
+        </article>
+
+        <article class="rel">
+          <h3>ZerOS I 1.0 Beta</h3>
+          <div class="date">28 ноября 2026 · marmite</div>
+          <ul>
+            <li>Первый публичный релиз ZerOS I 1.0</li>
+            <li>Полная прошивка: boot + vendor + system одним zip для TWRP</li>
+            <li>Тёмная тема, розовый акцент, шрифт Rubik и скруглённые иконки</li>
+            <li>Своя загрузочная анимация, Setup и приложение «О телефоне»</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
 <section id="about">
     <div class="wrap">
       <span class="kicker rv">Что это брух 💀</span>
@@ -412,12 +498,12 @@
         <article class="card rv">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></div>
           <h3>Полная прошивка</h3>
-          <p>Один zip = boot + vendor + system. Установщик сверяет md5 каждого раздела перед записью, также без проблем можно установить Gapps или magisk/ksu и всё будет работать</p>
+          <p>Один zip = boot + vendor + system. Установщик сверяет md5 каждого раздела перед записью, также без проблем можно установить Gapps или ksu и всё будет работать</p>
         </article>
         <article class="card rv">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.6 8.3 8 10 4.4-1.7 8-5 8-10V6l-8-4Z"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6"/></svg></div>
-          <h3>Без root внутри</h3>
-          <p>boot остаётся стоковым: root ставится отдельно zip-ом в TWRP, когда он нужен. Обновление системы не ломает магию.</p>
+          <h3>Magisk внутри</h3>
+          <p>boot уже пропатчен, а менеджер Magisk устанавливается сам при первом запуске. ZerOS Lab получает root сразу после чистой прошивки — без отдельных zip-ов.</p>
         </article>
       </div>
     </div>
@@ -452,14 +538,14 @@
 
       <div class="devices">
         <article class="dev rv" style="justify-content:center;background:linear-gradient(150deg,rgba(255,45,111,.14),rgba(37,216,232,.07));border-color:rgba(255,45,111,.35)">
-          <div class="top"><div><div class="devcode">marmite</div><h3>Wileyfox Swift 2</h3></div><span class="st done">Есть · 1.0 Beta 3</span></div>
-          <p>Первый живой релиз: Full Zip, I gen, 1.0 Beta 3
+          <div class="top"><div><div class="devcode">marmite</div><h3>Wileyfox Swift 2</h3></div><span class="st done">Есть · 1.0 Beta 4</span></div>
+          <p>Первый живой релиз: Full Zip, I gen, 1.0 Beta 4
 System + boot + vendor</p>
           <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span><span class="chip">1.0 beta</span></div>
         </article>
         <article class="dev rv" style="justify-content:center;background:linear-gradient(150deg,rgba(255,45,111,.14),rgba(37,216,232,.07));border-color:rgba(255,45,111,.35)">
-          <div class="top"><div><div class="devcode">a5xelte</div><h3>Galaxy A5 2016</h3></div><span class="st done">Есть · 1.0 Beta 3</span></div>
-          <p>Второй живой релиз: Full Zip, I gen, 1.0 Beta 3
+          <div class="top"><div><div class="devcode">a5xelte</div><h3>Galaxy A5 2016</h3></div><span class="st done">Есть · 1.0 Beta 4</span></div>
+          <p>Второй живой релиз: Full Zip, I gen, 1.0 Beta 4
 System + boot</p>
           <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span><span class="chip">1.0 beta</span></div>
         </article>
@@ -526,16 +612,16 @@ System + boot</p>
       <span>это невероятно <b>холодно</b> </span><span class="sep">◆</span>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
-      <span>1.0 Beta 3 на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
-      <span>1.0 Beta 3 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
+      <span>1.0 Beta 4 на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
+      <span>1.0 Beta 4 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
       <span><b>ZerOS</b> · новое</span><span class="sep">◆</span>
       <span>это невероятно <b>холодно</b> </span><span class="sep">◆</span>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
-      <span>1.0 Beta 3 на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
-      <span>1.0 Beta 3 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
+      <span>1.0 Beta 4 на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
+      <span>1.0 Beta 4 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
     </div>
@@ -549,9 +635,9 @@ System + boot</p>
 
       <div class="steps">
         <div>
-          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases, файл <code>ZerOS-I-1.0-beta3-marmite-full.zip</code> (~690 МБ) или <code>ZerOS-I-1.0-beta3-a5xelte-full.zip</code> (~521 МБ).</p></div></div>
+          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases, файл <code>ZerOS-I-1.0-beta4-marmite-full.zip</code> (~740 МБ) или <code>ZerOS-I-1.0-beta4-a5xelte-full.zip</code> (~574 МБ).</p></div></div>
           <div class="step rv"><div class="num">2</div><div><h4>Установи в TWRP</h4><p>Install → выбери zip. Установщик запишет boot и system.</p></div></div>
-          <div class="step rv"><div class="num">3</div><div><h4>Перезагрузись</h4><p>Первый запуск дольше обычного. Root, если нужен, ставится отдельно — Magisk zip-ом в TWRP.</p></div></div>
+          <div class="step rv"><div class="num">3</div><div><h4>Перезагрузись</h4><p>Первый запуск дольше обычного. Magisk уже внутри: менеджер установится сам при первом запуске, root готов.</p></div></div>
         </div>
 
         <div class="rv">
@@ -575,14 +661,14 @@ System + boot</p>
       <div class="brand">
         <img src="img/zeros-wordmark-outline.svg" alt="ZerOS">
         <p>ZerOS - че я усталп писать уже</p>
-        <p style="font-size:12px;color:#6f7789">Собрано 30 ноября</p>
+        <p style="font-size:12px;color:#6f7789">Собрано 5 декабря</p>
       </div>
       <div>
         <p style="margin:0 0 8px;color:#fff;font-weight:650;font-size:14px">Текущий релиз</p>
-        <p style="margin:0 0 4px;font-size:13.5px">ZerOS I 1.0 Beta 3 · a5xelte</p>
-        <p style="margin:0 0 6px;font-size:13px;color:var(--muted)">520 674 591 байт</p>
-        <p style="margin:0 0 4px;font-size:13px;color:var(--muted)">ZerOS I 1.0 Beta 3 · marmite</p>
-        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">690 319 120 байт</p>
+        <p style="margin:0 0 4px;font-size:13.5px">ZerOS I 1.0 Beta 4 · a5xelte</p>
+        <p style="margin:0 0 6px;font-size:13px;color:var(--muted)">573 690 489 байт</p>
+        <p style="margin:0 0 4px;font-size:13px;color:var(--muted)">ZerOS I 1.0 Beta 4 · marmite</p>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">740 171 804 байт</p>
         <div class="hash">SHA-256: нет брат</div>
       </div>
       <div>

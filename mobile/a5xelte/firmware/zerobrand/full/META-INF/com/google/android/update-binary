@@ -4,7 +4,7 @@
 # Full ROM install for TWRP: boot and system are written from images.
 #
 # Zip layout:
-#   boot.img          raw stock LineageOS 17.1 boot image
+#   boot.img          Magisk-patched LineageOS 17.1 boot image
 #   system.img        raw ZerOS system image (shrunk ext4)
 #   profiles.xml      /data/system/profiles.xml for a wiped data partition
 #   README.txt        Russian description
@@ -69,7 +69,7 @@ image_size() {
   unzip -l "$ZIPFILE" | awk -v f="$1" '$NF == f { print $1; exit }'
 }
 
-ui_print "ZerOS I 1.0 beta3 - Samsung Galaxy A5 2016 (a5xelte)"
+ui_print "ZerOS I 1.0 beta4 - Samsung Galaxy A5 2016 (a5xelte)"
 ui_print "Full install: boot, system"
 ui_print " "
 
@@ -99,6 +99,116 @@ if command -v resize2fs >/dev/null 2>&1; then
   resize2fs "$PART" >/dev/null 2>&1 \
     || ui_print "WARNING: resize2fs failed, system stays at image size"
   sync
+fi
+
+# Beta 4: the bundled system image is still the Beta 3 one (stock Eleven,
+# Email, rounded corners, Setup v1). Patch the mounted partition now: files
+# that already exist are overwritten in place (the inode keeps its SELinux
+# context), the new ones get an explicit label.
+ui_print "Applying ZerOS Beta 4..."
+part_of system || die "system partition not found"
+mkdir -p /mnt/zerosys
+if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
+  SYS=""
+  for cand in /mnt/zerosys/system /mnt/zerosys; do
+    if [ -f "$cand/build.prop" ]; then
+      SYS="$cand"
+      break
+    fi
+  done
+
+  if [ -z "$SYS" ]; then
+    ui_print "WARNING: system layout not found in the image"
+  else
+    # Stock Eleven out, ZerOS Music (the recolored Eleven) in.
+    rm -rf "$SYS/product/priv-app/Eleven"
+    rm -f "$SYS/product/etc/permissions/privapp_whitelist_org.lineageos.eleven.xml"
+    mkdir -p "$SYS/product/priv-app/ElevenZerOS" "$SYS/product/etc/permissions"
+    if unzip -p "$ZIPFILE" ElevenZerOS.apk > /tmp/zeros_music.apk 2>/dev/null \
+       && [ -s /tmp/zeros_music.apk ]; then
+      cat /tmp/zeros_music.apk > "$SYS/product/priv-app/ElevenZerOS/ElevenZerOS.apk"
+      unzip -p "$ZIPFILE" privapp_whitelist_org.zeroc.music.xml \
+        > "$SYS/product/etc/permissions/privapp_whitelist_org.zeroc.music.xml" 2>/dev/null
+    else
+      ui_print "WARNING: ElevenZerOS.apk is missing in the archive"
+    fi
+    rm -f /tmp/zeros_music.apk
+
+    # The built-in Email becomes ZerOS Lab (same trick as marmite: the APK is
+    # overwritten, the folder renamed; stale odex files are dropped).
+    for d in product/app/Email product/priv-app/Email app/Email priv-app/Email; do
+      apk="$SYS/$d/Email.apk"
+      if [ -f "$apk" ]; then
+        if unzip -p "$ZIPFILE" ZerOSLab.apk > /tmp/zeros_lab.apk 2>/dev/null \
+           && [ -s /tmp/zeros_lab.apk ]; then
+          cat /tmp/zeros_lab.apk > "$apk"
+          rm -rf "$SYS/$d/oat"
+          mv "$apk" "${apk%/*}/ZerOSLab.apk"
+          mv "$SYS/$d" "$SYS/${d%/*}/ZerOSLab"
+        else
+          rm -rf "$SYS/$d"
+        fi
+        break
+      fi
+    done
+    rm -f /tmp/zeros_lab.apk
+
+    # Square corners (radius 1dp) instead of the Beta 3 rounded overlay.
+    if unzip -p "$ZIPFILE" ZerOSShape.apk > /tmp/zeros_shape.apk 2>/dev/null \
+       && [ -s /tmp/zeros_shape.apk ]; then
+      cat /tmp/zeros_shape.apk > "$SYS/product/overlay/ZerOSShape.apk"
+    fi
+    rm -f /tmp/zeros_shape.apk
+
+    # Setup v4: waits for the setup wizard before switching the dark theme.
+    if unzip -p "$ZIPFILE" ZerOSSetup.apk > /tmp/zeros_setup.apk 2>/dev/null \
+       && [ -s /tmp/zeros_setup.apk ]; then
+      cat /tmp/zeros_setup.apk > "$SYS/priv-app/ZerOSSetup/ZerOSSetup.apk"
+      unzip -p "$ZIPFILE" privapp-permissions-zerosetup.xml \
+        > "$SYS/etc/permissions/privapp-permissions-zerosetup.xml" 2>/dev/null
+    fi
+    rm -f /tmp/zeros_setup.apk
+
+    # Magisk manager: the boot image is patched, the app makes the root
+    # prompt available after a data wipe (ZerOS Lab needs root).
+    if unzip -p "$ZIPFILE" Magisk.apk > /tmp/magisk.apk 2>/dev/null \
+       && [ -s /tmp/magisk.apk ]; then
+      mkdir -p "$SYS/app/Magisk"
+      cat /tmp/magisk.apk > "$SYS/app/Magisk/Magisk.apk"
+    fi
+    rm -f /tmp/magisk.apk
+
+    # Beta 4 is shown on the phone only, the site is not touched.
+    if [ -f "$SYS/build.prop" ]; then
+      sed 's/1\.0-beta3/1.0-beta4/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
+        && cat "$SYS/build.prop.new" > "$SYS/build.prop" \
+        && rm -f "$SYS/build.prop.new"
+    fi
+
+    chown -R 0:0 "$SYS/product/priv-app/ElevenZerOS" "$SYS/app/Magisk" 2>/dev/null
+    chmod 0755 "$SYS/product/priv-app/ElevenZerOS" "$SYS/app/Magisk" 2>/dev/null
+    chmod 0644 "$SYS/product/priv-app/ElevenZerOS/ElevenZerOS.apk" \
+               "$SYS/app/Magisk/Magisk.apk" \
+               "$SYS/product/etc/permissions/privapp_whitelist_org.zeroc.music.xml" \
+               "$SYS/etc/permissions/privapp-permissions-zerosetup.xml" 2>/dev/null
+    if command -v chcon >/dev/null 2>&1; then
+      chcon u:object_r:system_file:s0 \
+        "$SYS/build.prop" \
+        "$SYS/priv-app/ZerOSSetup/ZerOSSetup.apk" \
+        "$SYS/etc/permissions/privapp-permissions-zerosetup.xml" \
+        "$SYS/product/etc/permissions/privapp_whitelist_org.zeroc.music.xml" \
+        "$SYS/app/Magisk/Magisk.apk" \
+        "$SYS/product/priv-app/ElevenZerOS/ElevenZerOS.apk" 2>/dev/null
+      chcon u:object_r:vendor_overlay_file:s0 \
+        "$SYS/product/overlay/ZerOSShape.apk" 2>/dev/null
+    fi
+
+    sync
+    ui_print "Beta 4 payload applied."
+  fi
+  umount /mnt/zerosys 2>/dev/null
+else
+  ui_print "WARNING: cannot mount the system partition to apply Beta 4"
 fi
 
 # The LineageOS system profiles live in user data (/data/system/profiles.xml),

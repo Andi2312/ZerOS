@@ -101,49 +101,112 @@ fi
 # APK is overwritten with ZerOS Lab (the file keeps its inode and SELinux
 # label, the folder is renamed), so the Lab is preinstalled as a system app
 # and Email is gone. Without the APK in the archive Email is simply deleted.
+#
+# The image may keep its files in the partition root or under /system (this
+# one does), so the base directory is detected rather than assumed.
 ui_print "Replacing built-in email with ZerOS Lab..."
 mkdir -p /mnt/zerosys
 if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
   installed=0
   removed=0
-  for d in product/app/Email product/priv-app/Email app/Email priv-app/Email; do
-    apk="/mnt/zerosys/$d/Email.apk"
-    if [ -f "$apk" ]; then
-      if unzip -p "$ZIPFILE" ZerOSLab.apk > "$apk" 2>/dev/null && [ -s "$apk" ]; then
-        chown 0:0 "$apk" 2>/dev/null
-        chmod 0644 "$apk" 2>/dev/null
-        mv "$apk" "${apk%/*}/ZerOSLab.apk" 2>/dev/null
-        mv "/mnt/zerosys/$d" "/mnt/zerosys/${d%/*}/ZerOSLab" 2>/dev/null && installed=1
-      else
-        rm -rf "/mnt/zerosys/$d" && removed=1
-      fi
+  SYS=""
+  for cand in /mnt/zerosys/system /mnt/zerosys; do
+    if [ -f "$cand/build.prop" ]; then
+      SYS="$cand"
       break
     fi
   done
 
-  # Beta 4: version is shown on the phone only, the site is not touched.
-  # cat into the same inode keeps the SELinux label of build.prop intact.
-  if [ -f /mnt/zerosys/build.prop ]; then
-    sed 's/1\.0-beta3/1.0-beta4/g' /mnt/zerosys/build.prop > /mnt/zerosys/build.prop.new 2>/dev/null \
-      && cat /mnt/zerosys/build.prop.new > /mnt/zerosys/build.prop \
-      && rm -f /mnt/zerosys/build.prop.new
-    chown 0:0 /mnt/zerosys/build.prop 2>/dev/null
-    chmod 0644 /mnt/zerosys/build.prop 2>/dev/null
-  fi
+  if [ -n "$SYS" ]; then
+    # Beta 4: the development bar (org.zeroc.shell) is not part of the ROM.
+    rm -rf "$SYS/product/priv-app/ZerOSShell"
+    rm -f "$SYS/etc/permissions/privapp-permissions-zeroshell.xml"
 
-  # Beta 4: sharp corners in system dialogs (radius 1dip instead of 16dip).
-  # The overlay is replaced in place: the inode and its SELinux label stay.
-  shape=/mnt/zerosys/product/overlay/ZerOSShape.apk
-  if [ -f "$shape" ]; then
-    if unzip -p "$ZIPFILE" ZerOSShape.apk > "$shape.new" 2>/dev/null \
-       && [ -s "$shape.new" ]; then
-      cat "$shape.new" > "$shape" && rm -f "$shape.new"
-      chown 0:0 "$shape" 2>/dev/null
-      chmod 0644 "$shape" 2>/dev/null
-    else
-      rm -f "$shape.new"
-      ui_print "WARNING: ZerOSShape.apk is missing in the archive"
+    # Beta 4: install the current setup helper from the archive. It retries the
+    # dark theme after the setup wizard, which the first boot needs.
+    setup="$SYS/priv-app/ZerOSSetup/ZerOSSetup.apk"
+    if [ -f "$setup" ]; then
+      if unzip -p "$ZIPFILE" ZerOSSetup.apk > "$setup.new" 2>/dev/null \
+         && [ -s "$setup.new" ]; then
+        cat "$setup.new" > "$setup" && rm -f "$setup.new"
+        chown 0:0 "$setup" 2>/dev/null
+        chmod 0644 "$setup" 2>/dev/null
+      else
+        rm -f "$setup.new"
+        ui_print "WARNING: ZerOSSetup.apk is missing in the archive"
+      fi
     fi
+
+    # The setup helper installs the Magisk manager into /data/app on the first
+    # boot (Magisk v31 ignores a manager that only lives in /system). The
+    # privileged INSTALL_PACKAGES permission is granted from this whitelist.
+    perms="$SYS/etc/permissions/privapp-permissions-zerosetup.xml"
+    if unzip -p "$ZIPFILE" privapp-permissions-zerosetup.xml > "$perms.new" 2>/dev/null \
+       && [ -s "$perms.new" ]; then
+      cat "$perms.new" > "$perms" && rm -f "$perms.new"
+      chown 0:0 "$perms" 2>/dev/null
+      chmod 0644 "$perms" 2>/dev/null
+    else
+      rm -f "$perms.new"
+      ui_print "WARNING: privapp-permissions-zerosetup.xml is missing in the archive"
+    fi
+
+    # Beta 4: the boot image is Magisk-patched (ZerOS Lab needs root for the
+    # font, the boot animation, the accent and the icon pack). The manager app
+    # travels in the archive and is installed as a normal system app, so the
+    # root prompt is still available after a data wipe.
+    if unzip -p "$ZIPFILE" Magisk.apk > /tmp/magisk.apk 2>/dev/null \
+       && [ -s /tmp/magisk.apk ]; then
+      mkdir -p "$SYS/app/Magisk"
+      mv /tmp/magisk.apk "$SYS/app/Magisk/Magisk.apk"
+      chown 0:0 "$SYS/app/Magisk/Magisk.apk" 2>/dev/null
+      chmod 0644 "$SYS/app/Magisk/Magisk.apk" 2>/dev/null
+      ui_print "Magisk manager installed."
+    else
+      rm -f /tmp/magisk.apk
+    fi
+
+    for d in product/app/Email product/priv-app/Email app/Email priv-app/Email; do
+      apk="$SYS/$d/Email.apk"
+      if [ -f "$apk" ]; then
+        if unzip -p "$ZIPFILE" ZerOSLab.apk > "$apk" 2>/dev/null && [ -s "$apk" ]; then
+          chown 0:0 "$apk" 2>/dev/null
+          chmod 0644 "$apk" 2>/dev/null
+          mv "$apk" "${apk%/*}/ZerOSLab.apk" 2>/dev/null
+          mv "$SYS/$d" "$SYS/${d%/*}/ZerOSLab" 2>/dev/null && installed=1
+        else
+          rm -rf "$SYS/$d" && removed=1
+        fi
+        break
+      fi
+    done
+
+    # Beta 4: version is shown on the phone only, the site is not touched.
+    # cat into the same inode keeps the SELinux label of build.prop intact.
+    if [ -f "$SYS/build.prop" ]; then
+      sed 's/1\.0-beta3/1.0-beta4/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
+        && cat "$SYS/build.prop.new" > "$SYS/build.prop" \
+        && rm -f "$SYS/build.prop.new"
+      chown 0:0 "$SYS/build.prop" 2>/dev/null
+      chmod 0644 "$SYS/build.prop" 2>/dev/null
+    fi
+
+    # Beta 4: sharp corners in system dialogs (radius 1dip instead of 16dip).
+    # The overlay is replaced in place: the inode and its SELinux label stay.
+    shape="$SYS/product/overlay/ZerOSShape.apk"
+    if [ -f "$shape" ]; then
+      if unzip -p "$ZIPFILE" ZerOSShape.apk > "$shape.new" 2>/dev/null \
+         && [ -s "$shape.new" ]; then
+        cat "$shape.new" > "$shape" && rm -f "$shape.new"
+        chown 0:0 "$shape" 2>/dev/null
+        chmod 0644 "$shape" 2>/dev/null
+      else
+        rm -f "$shape.new"
+        ui_print "WARNING: ZerOSShape.apk is missing in the archive"
+      fi
+    fi
+  else
+    ui_print "WARNING: system layout not found in the image"
   fi
 
   sync
