@@ -21,7 +21,8 @@ param(
     [string]$BuildTools  = 'G:\Android-sdk\build-tools\37.0.0',
     [string]$KeysDir     = 'C:\work\settings_apk\keys',
     [string]$ThemeDir    = '',
-    [string]$Out         = ''
+    [string]$Out         = '',
+    [string]$AccentOut   = ''
 )
 
 $ErrorActionPreference = 'Continue'
@@ -165,7 +166,8 @@ try {
     android:versionName="1.0">
     <overlay android:targetPackage="android"
         android:category="android.theme.customization.accent_color"
-        android:priority="1" />
+        android:priority="1"
+        android:isStatic="true" />
     <application android:hasCode="false" android:label="@string/zeroc_accent_label" />
 </manifest>
 "@
@@ -203,6 +205,11 @@ try {
     Copy-Item -LiteralPath (Join-Path $ThemeDir $theme.font) -Destination (Join-Path $fontDir (Split-Path $theme.font -Leaf)) -Force
 
     Build-Apk $appProj $Out $true
+
+    # Статический акцент нужен и вне Lab (в /system/product/overlay).
+    if (-not $AccentOut) { $AccentOut = Join-Path $here 'dist\ZerOSAccentFurry.apk' }
+    New-Item -ItemType Directory -Force (Split-Path -Parent $AccentOut) | Out-Null
+    Copy-Item -LiteralPath $accentApk -Destination $AccentOut -Force
 
     & $apksigner verify --print-certs $Out 2>&1 | Select-Object -First 2 | Out-String -Width 200
     Write-Host ("OK: {0}  ({1:N0} bytes)" -f $Out, (Get-Item -LiteralPath $Out).Length)

@@ -32,6 +32,8 @@ final class Furry {
     static final String LAUNCHER = "ch.deletescape.lawnchair.ci";
     static final String APPLY_ICONS = "ch.deletescape.lawnchair.iconpack.ApplyIconPackActivity";
     static final String MODULE = "/data/adb/modules/zeros_furry";
+    static final String BACKUP = "/data/adb/zeros_furry_backup";
+    static final String ACCENT_APK = "/system/product/overlay/ZerOSAccentFurry.apk";
     static final String WALL_PKG = "com.zeroc.mitawallpaper";
     static final String WALL_SERVICE = "com.zeroc.mitawallpaper.MitaWallpaperService";
 
@@ -117,19 +119,24 @@ final class Furry {
         AssetManager am = c.getAssets();
 
         StringBuilder s = new StringBuilder();
-        s.append("MOD=").append(MODULE).append('\n');
-        s.append("rm -rf $MOD\n");
-        s.append("mkdir -p $MOD/system/media $MOD/system/etc $MOD/system/fonts || exit 9\n");
-        s.append("printf '%s\\n' 'id=zeros_furry' 'name=ZerOS Furry' 'version=1.0' ")
-                .append("'versionCode=1' 'author=ZerOS' ")
-                .append("'description=Furry boot animation, Comic font, accent and icons' ")
-                .append("> $MOD/module.prop\n");
+        s.append("B=").append(BACKUP).append('\n');
+        s.append("mount -o rw,remount / >/dev/null 2>&1\n");
+        // Старый Magisk-модуль больше не нужен: на этих Magisk он не
+        // монтируется, поэтому тема пишется прямо в /system.
+        s.append("rm -rf ").append(MODULE).append('\n');
+        s.append("mkdir -p $B/media $B/etc || exit 9\n");
+        // Оригиналы сохраняем один раз, до первой подмены.
+        s.append("[ -f /system/media/bootanimation.zip ] && [ ! -f $B/media/bootanimation.zip ]")
+                .append(" && cp -f /system/media/bootanimation.zip $B/media/bootanimation.zip\n");
+        s.append("[ -f /system/etc/fonts.xml ] && [ ! -f $B/etc/fonts.xml ]")
+                .append(" && cp -f /system/etc/fonts.xml $B/etc/fonts.xml\n");
 
         String boot = find(am, "bootanimation.");
         if (boot != null) {
             String p = extract(c, "furry/" + boot, new File(cache, "bootanimation.zip"));
-            s.append("cp '").append(p).append("' $MOD/system/media/bootanimation.zip")
-                    .append(" && chmod 644 $MOD/system/media/bootanimation.zip")
+            s.append("cat '").append(p).append("' > /system/media/bootanimation.zip")
+                    .append(" && chmod 644 /system/media/bootanimation.zip")
+                    .append(" && chcon u:object_r:system_file:s0 /system/media/bootanimation.zip 2>/dev/null")
                     .append(" && echo '@@boot ok' || echo '@@boot fail'\n");
         } else {
             s.append("echo '@@boot skip'\n");
@@ -137,8 +144,9 @@ final class Furry {
 
         if (has(am, "furry/fonts.xml")) {
             String p = extract(c, "furry/fonts.xml", new File(cache, "fonts.xml"));
-            s.append("cp '").append(p).append("' $MOD/system/etc/fonts.xml")
-                    .append(" && chmod 644 $MOD/system/etc/fonts.xml")
+            s.append("cat '").append(p).append("' > /system/etc/fonts.xml")
+                    .append(" && chmod 644 /system/etc/fonts.xml")
+                    .append(" && chcon u:object_r:system_file:s0 /system/etc/fonts.xml 2>/dev/null")
                     .append(" && echo '@@font ok' || echo '@@font fail'\n");
         } else {
             s.append("echo '@@font skip'\n");
@@ -147,21 +155,26 @@ final class Furry {
         String font = findIn(am, "font", "");
         if (font != null) {
             String p = extract(c, "font/" + font, new File(cache, font));
-            s.append("cp '").append(p).append("' $MOD/system/fonts/").append(font)
-                    .append(" && chmod 644 $MOD/system/fonts/").append(font)
+            s.append("cp -f '").append(p).append("' /system/fonts/").append(font)
+                    .append(" && chmod 644 /system/fonts/").append(font)
+                    .append(" && chcon u:object_r:system_file:s0 /system/fonts/").append(font)
+                    .append(" 2>/dev/null")
+                    .append(" && echo '").append(font).append("' > $B/fontname")
                     .append(" && echo '@@fontfile ok' || echo '@@fontfile fail'\n");
         } else {
             s.append("echo '@@fontfile skip'\n");
         }
 
-        s.append("chown -R 0:0 $MOD 2>/dev/null\n");
-
+        // Акцент подменяет цвет темы. Оверлей кладём в /system рядом со
+        // статическим ZerOSAccent.apk: он статический, поэтому включается
+        // сам при загрузке и не требует pm install (который падает на
+        // проверке подписи).
         if (has(am, "furry/accent.apk")) {
             String p = extract(c, "furry/accent.apk", new File(cache, "accent.apk"));
-            s.append("cp '").append(p).append("' /data/local/tmp/zerolab_accent.apk")
-                    .append(" && pm install -r -t /data/local/tmp/zerolab_accent.apk >/dev/null 2>&1")
-                    .append(" && cmd overlay enable --user 0 ").append(ACCENT_PKG)
-                    .append(" >/dev/null 2>&1")
+            s.append("cp -f '").append(p).append("' ").append(ACCENT_APK)
+                    .append(" && chmod 644 ").append(ACCENT_APK)
+                    .append(" && chcon u:object_r:vendor_overlay_file:s0 ").append(ACCENT_APK)
+                    .append(" 2>/dev/null")
                     .append(" && echo '@@accent ok' || echo '@@accent fail'\n");
         } else {
             s.append("echo '@@accent skip'\n");
@@ -185,6 +198,7 @@ final class Furry {
         }
 
         s.append("sync\n");
+        s.append("mount -o ro,remount / >/dev/null 2>&1\n");
         s.append("echo '@@done'\n");
         return Root.run(c, s.toString(), line).ok();
     }
@@ -193,8 +207,21 @@ final class Furry {
 
     static boolean revertRoot(Context c, Root.Line line) {
         StringBuilder s = new StringBuilder();
-        s.append("MOD=").append(MODULE).append('\n');
-        s.append("rm -rf $MOD && echo '@@module off' || echo '@@module fail'\n");
+        s.append("B=").append(BACKUP).append('\n');
+        s.append("mount -o rw,remount / >/dev/null 2>&1\n");
+
+        // Возвращаем оригинальные файлы из бэкапа. cat в тот же inode
+        // сохраняет SELinux-метку, как делает и установщик ROM.
+        s.append("[ -f $B/media/bootanimation.zip ] && cat $B/media/bootanimation.zip")
+                .append(" > /system/media/bootanimation.zip\n");
+        s.append("[ -f $B/etc/fonts.xml ] && cat $B/etc/fonts.xml")
+                .append(" > /system/etc/fonts.xml\n");
+        s.append("echo '@@boot off'\n");
+
+        s.append("if [ -f $B/fontname ]; then rm -f \"/system/fonts/$(cat $B/fontname)\"; fi\n");
+        s.append("echo '@@font off'\n");
+        s.append("rm -f ").append(ACCENT_APK).append("; echo '@@accent off'\n");
+        s.append("rm -rf ").append(MODULE).append('\n');
 
         // Сначала снимаем икон-пак, потом перезапускаем лончер: он загрузит
         // список пакетов заново и вернёт системные иконки. Кэш иконок
@@ -206,17 +233,13 @@ final class Furry {
         s.append("rm -f /data/data/").append(LAUNCHER).append("/databases/app_icons.db*\n");
         s.append("rm -rf /data/data/").append(LAUNCHER).append("/cache/*\n");
 
-        s.append("cmd overlay disable --user 0 ").append(ACCENT_PKG)
-                .append(" >/dev/null 2>&1\n");
-        s.append("pm uninstall ").append(ACCENT_PKG).append(" >/dev/null 2>&1; ")
-                .append("echo '@@accent off'\n");
-
         // Живые обои ZerOS отключены в манифесте — включаем перед возвратом.
         s.append("pm enable ").append(WALL_PKG).append("/.MitaWallpaperService")
                 .append(" >/dev/null 2>&1; echo '@@wallpaper ready'\n");
 
-        s.append("rm -f /data/local/tmp/zerolab_accent.apk /data/local/tmp/zerolab_icons.apk\n");
+        s.append("rm -f /data/local/tmp/zerolab_icons.apk\n");
         s.append("sync\n");
+        s.append("mount -o ro,remount / >/dev/null 2>&1\n");
         s.append("echo '@@done'\n");
         return Root.run(c, s.toString(), line).ok();
     }
