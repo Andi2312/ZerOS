@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorPrimaryVariant">@color/brand_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/brand</item>
+        <item name="colorSecondaryVariant">@color/brand_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnBackground">@color/on_surface</item>
+        <item name="colorError">@color/brand</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowEnterTransition">@transition/fade_in</item>
+        <item name="android:windowExitTransition">@transition/fade_out</item>
+        <item name="android:windowSharedElementEnterTransition">@transition/container_enter</item>
+        <item name="android:windowSharedElementExitTransition">@transition/container_exit</item>
+        <item name="android:windowSharedElementsUseOverlay">false</item>
+        <item name="toolbarStyle">@style/Widget.Zer.Toolbar</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Zer.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Zer.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Zer.Large</item>
+    </style>
+
+    <style name="NowPlayingTheme" parent="AppTheme">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/background</item>
+    </style>
+
+    <style name="Widget.Zer.Toolbar" parent="Widget.MaterialComponents.Toolbar.PrimarySurface">
+        <item name="android:background">@color/background</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Zer.ToolbarTitle</item>
+        <item name="titleTextColor">@color/on_surface</item>
+        <item name="subtitleTextColor">@color/muted</item>
+        <item name="iconTint">@color/on_surface</item>
+    </style>
+
+    <style name="Widget.Zer.Toolbar.Transparent" parent="Widget.Zer.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <style name="ShapeAppearance.Zer.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Zer.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Zer.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Zer.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Zer.Album" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="Zer_QueueSheet" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Zer.BottomSheet</item>
+    </style>
+
+    <style name="Widget.Zer.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Zer.Large</item>
+    </style>
+
+    <style name="TextAppearance.Zer.ToolbarTitle" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Zer.Headline" parent="TextAppearance.MaterialComponents.Headline5">
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Zer.Title" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Zer.Subtitle" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="TextAppearance.Zer.Label" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="TextAppearance.Zer.Tab" parent="TextAppearance.MaterialComponents.Button">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+</resources>

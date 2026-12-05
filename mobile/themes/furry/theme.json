@@ -1,0 +1,10 @@
+{
+  "id": "furry",
+  "name": "Фурри",
+  "accent_light": "#B388FF",
+  "accent_dark": "#7C4DFF",
+  "wallpaper": "wallpaper.jpg",
+  "bootanimation": "bootanimation.zip",
+  "font": "ComicRelief-Bold.ttf",
+  "font_name": "Comic Relief"
+}

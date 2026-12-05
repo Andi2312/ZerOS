@@ -25,6 +25,8 @@ param(
     [Parameter(Mandatory = $true)][string]$BootImg,
     [Parameter(Mandatory = $true)][string]$VendorImg,
     [string]$ProfilesXml = '',
+    [string]$ZerOSLabApk = '',
+    [string]$ZerOSShapeApk = '',
     [string]$Version = '1.0',
     [string]$Out = ''
 )
@@ -34,6 +36,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sevenZip = 'C:\Program Files (x86)\AOMEI Partition Assistant\7z.exe'
 
 if (-not $ProfilesXml) { $ProfilesXml = Join-Path $here 'zerohome\profiles.xml' }
+if (-not $ZerOSShapeApk) { $ZerOSShapeApk = Join-Path $here 'zerobrand\theme\ZerOSShape.apk' }
 
 if (-not $Out) {
     $Out = Join-Path $here ("dist\ZerOS-I-{0}-marmite-full.zip" -f $Version)
@@ -41,6 +44,10 @@ if (-not $Out) {
 foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml)) {
     if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" }
 }
+if ($ZerOSLabApk -and -not (Test-Path -LiteralPath $ZerOSLabApk)) {
+    throw "missing $ZerOSLabApk"
+}
+if (-not (Test-Path -LiteralPath $ZerOSShapeApk)) { throw "missing $ZerOSShapeApk" }
 if (-not (Test-Path -LiteralPath $sevenZip)) { throw "missing 7z: $sevenZip" }
 
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('zerofull-' + [Guid]::NewGuid().ToString('N'))
@@ -60,6 +67,8 @@ try {
         'system.img'   = $SystemImg
         'profiles.xml' = $ProfilesXml
     }
+    if ($ZerOSLabApk) { $pairs['ZerOSLab.apk'] = $ZerOSLabApk }
+    $pairs['ZerOSShape.apk'] = $ZerOSShapeApk
     $sums = foreach ($name in $pairs.Keys) {
         $link = Join-Path $stage $name
         try {
@@ -80,7 +89,10 @@ try {
 
     Push-Location $stage
     try {
-        & $sevenZip a -tzip -mx=5 -y $Out 'META-INF' 'README.txt' 'md5sums.txt' 'boot.img' 'vendor.img' 'system.img' 'profiles.xml' | Out-Null
+        $zipItems = @('META-INF', 'README.txt', 'md5sums.txt', 'boot.img', 'vendor.img', 'system.img', 'profiles.xml')
+        if ($ZerOSLabApk) { $zipItems += 'ZerOSLab.apk' }
+        $zipItems += 'ZerOSShape.apk'
+        & $sevenZip a -tzip -mx=5 -y $Out @zipItems | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "7z failed with $LASTEXITCODE" }
     }
     finally {

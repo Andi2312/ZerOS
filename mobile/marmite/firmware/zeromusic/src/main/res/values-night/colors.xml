@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#FF5C8D</color>
+    <color name="brand_dark">#E6125E</color>
+    <color name="brand_light">#FF8FB1</color>
+    <color name="surface">#16181D</color>
+    <color name="background">#0E1013</color>
+    <color name="on_surface">#ECECF0</color>
+    <color name="muted">#A2A5AD</color>
+    <color name="divider">#262A31</color>
+    <color name="surface_variant">#1E2229</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="scrim">#99000000</color>
+</resources>

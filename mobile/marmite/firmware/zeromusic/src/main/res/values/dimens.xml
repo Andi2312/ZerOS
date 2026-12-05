@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="mini_player_height">64dp</dimen>
+    <dimen name="screen_padding">20dp</dimen>
+    <dimen name="art_small">48dp</dimen>
+    <dimen name="art_album">120dp</dimen>
+    <dimen name="art_player">300dp</dimen>
+    <dimen name="control_button">48dp</dimen>
+    <dimen name="play_button">72dp</dimen>
+</resources>

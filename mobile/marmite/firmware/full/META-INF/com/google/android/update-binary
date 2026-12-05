@@ -87,6 +87,78 @@ for img in boot.img vendor.img system.img; do
   sync
 done
 
+# system.img is shrunk to the minimum ext4 size so the archive stays small;
+# grow the filesystem back to the whole partition after writing it.
+part_of system || die "system partition not found"
+if command -v resize2fs >/dev/null 2>&1; then
+  ui_print "Growing system filesystem..."
+  resize2fs "$PART" >/dev/null 2>&1 \
+    || ui_print "WARNING: resize2fs failed, system stays at image size"
+  sync
+fi
+
+# The built-in email client lives inside system.img (product/app/Email). Its
+# APK is overwritten with ZerOS Lab (the file keeps its inode and SELinux
+# label, the folder is renamed), so the Lab is preinstalled as a system app
+# and Email is gone. Without the APK in the archive Email is simply deleted.
+ui_print "Replacing built-in email with ZerOS Lab..."
+mkdir -p /mnt/zerosys
+if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
+  installed=0
+  removed=0
+  for d in product/app/Email product/priv-app/Email app/Email priv-app/Email; do
+    apk="/mnt/zerosys/$d/Email.apk"
+    if [ -f "$apk" ]; then
+      if unzip -p "$ZIPFILE" ZerOSLab.apk > "$apk" 2>/dev/null && [ -s "$apk" ]; then
+        chown 0:0 "$apk" 2>/dev/null
+        chmod 0644 "$apk" 2>/dev/null
+        mv "$apk" "${apk%/*}/ZerOSLab.apk" 2>/dev/null
+        mv "/mnt/zerosys/$d" "/mnt/zerosys/${d%/*}/ZerOSLab" 2>/dev/null && installed=1
+      else
+        rm -rf "/mnt/zerosys/$d" && removed=1
+      fi
+      break
+    fi
+  done
+
+  # Beta 4: version is shown on the phone only, the site is not touched.
+  # cat into the same inode keeps the SELinux label of build.prop intact.
+  if [ -f /mnt/zerosys/build.prop ]; then
+    sed 's/1\.0-beta3/1.0-beta4/g' /mnt/zerosys/build.prop > /mnt/zerosys/build.prop.new 2>/dev/null \
+      && cat /mnt/zerosys/build.prop.new > /mnt/zerosys/build.prop \
+      && rm -f /mnt/zerosys/build.prop.new
+    chown 0:0 /mnt/zerosys/build.prop 2>/dev/null
+    chmod 0644 /mnt/zerosys/build.prop 2>/dev/null
+  fi
+
+  # Beta 4: sharp corners in system dialogs (radius 1dip instead of 16dip).
+  # The overlay is replaced in place: the inode and its SELinux label stay.
+  shape=/mnt/zerosys/product/overlay/ZerOSShape.apk
+  if [ -f "$shape" ]; then
+    if unzip -p "$ZIPFILE" ZerOSShape.apk > "$shape.new" 2>/dev/null \
+       && [ -s "$shape.new" ]; then
+      cat "$shape.new" > "$shape" && rm -f "$shape.new"
+      chown 0:0 "$shape" 2>/dev/null
+      chmod 0644 "$shape" 2>/dev/null
+    else
+      rm -f "$shape.new"
+      ui_print "WARNING: ZerOSShape.apk is missing in the archive"
+    fi
+  fi
+
+  sync
+  umount /mnt/zerosys 2>/dev/null
+  if [ "$installed" -eq 1 ]; then
+    ui_print "ZerOS Lab is preinstalled, Email is removed."
+  elif [ "$removed" -eq 1 ]; then
+    ui_print "Built-in email client removed."
+  else
+    ui_print "WARNING: email app not found in the system image"
+  fi
+else
+  ui_print "WARNING: cannot mount system image to replace email"
+fi
+
 ui_print "Clearing package and resource caches..."
 if [ -d /data/system/package_cache ]; then
   rm -rf /data/system/package_cache/* 2>/dev/null
