@@ -37,6 +37,7 @@ param(
     [string]$ZerOSShapeApk = '',
     [string]$ZerOSSetupApk = '',
     [string]$SetupPermissionsXml = '',
+    [string]$LabPermissionsXml = '',
     [string]$MagiskApk = '',
     [string]$Version = '1.0',
     [string]$Out = ''
@@ -50,11 +51,12 @@ if (-not $ProfilesXml) { $ProfilesXml = Join-Path $here 'zerohome\profiles.xml' 
 if (-not $ZerOSShapeApk) { $ZerOSShapeApk = Join-Path $here 'zerobrand\theme\ZerOSShape.apk' }
 if (-not $ZerOSSetupApk) { $ZerOSSetupApk = Join-Path $here 'zerohome\ZerOSSetup.apk' }
 if (-not $SetupPermissionsXml) { $SetupPermissionsXml = Join-Path $here 'zerohome\privapp-permissions-zerosetup.xml' }
+if (-not $LabPermissionsXml) { $LabPermissionsXml = Join-Path $here 'zerolab\privapp-permissions-zerolab.xml' }
 
 if (-not $Out) {
     $Out = Join-Path $here ("dist\ZerOS-I-{0}-marmite-full.zip" -f $Version)
 }
-foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml, $ZerOSSetupApk, $SetupPermissionsXml)) {
+foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml, $ZerOSSetupApk, $SetupPermissionsXml, $LabPermissionsXml)) {
     if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" }
 }
 if ($ZerOSLabApk -and -not (Test-Path -LiteralPath $ZerOSLabApk)) {
@@ -87,6 +89,7 @@ try {
     $pairs['ZerOSShape.apk'] = $ZerOSShapeApk
     $pairs['ZerOSSetup.apk'] = $ZerOSSetupApk
     $pairs['privapp-permissions-zerosetup.xml'] = $SetupPermissionsXml
+    $pairs['privapp-permissions-zerolab.xml'] = $LabPermissionsXml
     if ($MagiskApk) { $pairs['Magisk.apk'] = $MagiskApk }
     $sums = foreach ($name in $pairs.Keys) {
         $link = Join-Path $stage $name
@@ -113,6 +116,7 @@ try {
         $zipItems += 'ZerOSShape.apk'
         $zipItems += 'ZerOSSetup.apk'
         $zipItems += 'privapp-permissions-zerosetup.xml'
+        $zipItems += 'privapp-permissions-zerolab.xml'
         if ($MagiskApk) { $zipItems += 'Magisk.apk' }
         & $sevenZip a -tzip -mx=5 -y $Out @zipItems | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "7z failed with $LASTEXITCODE" }

@@ -181,6 +181,41 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
       fi
     done
 
+    # ZerOS Lab returns the live wallpaper on revert, which needs the privileged
+    # SET_WALLPAPER_COMPONENT permission. Move it from product/app to
+    # product/priv-app (next to MitaWallpaper) and refresh the APK every flash.
+    LAB="$SYS/product/priv-app/ZerOSLab"
+    if [ -d "$SYS/product/app/ZerOSLab" ]; then
+      rm -rf "$LAB"
+      mkdir -p "$SYS/product/priv-app"
+      mv "$SYS/product/app/ZerOSLab" "$LAB"
+    fi
+    mkdir -p "$LAB"
+    rm -rf "$LAB/oat"
+    if unzip -p "$ZIPFILE" ZerOSLab.apk > /tmp/zeros_lab.apk 2>/dev/null \
+       && [ -s /tmp/zeros_lab.apk ]; then
+      cat /tmp/zeros_lab.apk > "$LAB/ZerOSLab.apk"
+      chown 0:0 "$LAB/ZerOSLab.apk" 2>/dev/null
+      chmod 0644 "$LAB/ZerOSLab.apk" 2>/dev/null
+      chcon u:object_r:system_file:s0 "$LAB/ZerOSLab.apk" 2>/dev/null
+    else
+      ui_print "WARNING: ZerOSLab.apk is missing in the archive"
+    fi
+    rm -f /tmp/zeros_lab.apk
+
+    # Whitelist for the privileged wallpaper permission.
+    mkdir -p "$SYS/product/etc/permissions"
+    labperms="$SYS/product/etc/permissions/privapp-permissions-zerolab.xml"
+    if unzip -p "$ZIPFILE" privapp-permissions-zerolab.xml > "$labperms.new" 2>/dev/null \
+       && [ -s "$labperms.new" ]; then
+      cat "$labperms.new" > "$labperms" && rm -f "$labperms.new"
+      chown 0:0 "$labperms" 2>/dev/null
+      chmod 0644 "$labperms" 2>/dev/null
+    else
+      rm -f "$labperms.new"
+      ui_print "WARNING: privapp-permissions-zerolab.xml is missing in the archive"
+    fi
+
     # Beta 4: version is shown on the phone only, the site is not touched.
     # cat into the same inode keeps the SELinux label of build.prop intact.
     if [ -f "$SYS/build.prop" ]; then

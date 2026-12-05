@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <!-- ZerOS Lab returns the ZerOS live wallpaper after the furry mode and
+         reboots the phone itself; it is a privileged app, so every
+         signature|privileged permission it requests must be listed here or the
+         privapp-permissions check (enforce on a5xelte) fails the boot. -->
+    <privapp-permissions package="org.zeroc.lab">
+        <permission name="android.permission.SET_WALLPAPER_COMPONENT"/>
+        <permission name="android.permission.REBOOT"/>
+        <permission name="android.permission.CHANGE_OVERLAY_PACKAGES"/>
+    </privapp-permissions>
+</permissions>

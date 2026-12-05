@@ -75,6 +75,8 @@ ASSETS = (
      os.path.join(ZERO, 'privapp_whitelist_org.zeroc.music.xml')),
     ('privapp-permissions-zerosetup.xml',
      os.path.join(ZERO, 'privapp-permissions-zerosetup.xml')),
+    ('privapp-permissions-zerolab.xml',
+     os.path.join(MARMITE, 'zerolab', 'privapp-permissions-zerolab.xml')),
 )
 
 

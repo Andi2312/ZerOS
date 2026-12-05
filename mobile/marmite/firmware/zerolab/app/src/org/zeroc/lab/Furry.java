@@ -4,6 +4,7 @@ import android.app.WallpaperManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.res.AssetManager;
+import android.util.Log;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -82,20 +83,26 @@ final class Furry {
 
     /** Возвращает живые обои ZerOS. */
     static boolean restoreWallpaper(Context c) {
+        WallpaperManager wm = WallpaperManager.getInstance(c);
+
+        // На экране блокировки лежала фурри-картинка. Снимаем её до возврата
+        // живой обоимы, иначе блокировка останется статической.
         try {
-            WallpaperManager wm = WallpaperManager.getInstance(c);
+            wm.clear(WallpaperManager.FLAG_LOCK);
+        } catch (Throwable t) {
+            Log.w("ZerOSLab", "lock wallpaper: " + t);
+        }
+
+        try {
             ComponentName comp = new ComponentName(WALL_PKG, WALL_SERVICE);
             Method m = WallpaperManager.class.getMethod(
                     "setWallpaperComponent", ComponentName.class);
             m.invoke(wm, comp);
-            try {
-                wm.clear(WallpaperManager.FLAG_LOCK);
-            } catch (Throwable ignored) {
-            }
             return true;
         } catch (Throwable t) {
+            Log.w("ZerOSLab", "live wallpaper: " + t);
             try {
-                WallpaperManager.getInstance(c).clear();
+                wm.clear();
                 return true;
             } catch (Throwable t2) {
                 return false;
@@ -190,10 +197,14 @@ final class Furry {
         s.append("rm -rf $MOD && echo '@@module off' || echo '@@module fail'\n");
 
         // Сначала снимаем икон-пак, потом перезапускаем лончер: он загрузит
-        // список пакетов заново и вернёт системные иконки.
+        // список пакетов заново и вернёт системные иконки. Кэш иконок
+        // (app_icons.db) хранит уже отрисованные фурри-битмапы, поэтому его
+        // тоже удаляем — иначе старые иконки остаются на месте.
         s.append("pm uninstall ").append(ICON_PKG).append(" >/dev/null 2>&1; ")
                 .append("echo '@@icons off'\n");
         s.append("am force-stop ").append(LAUNCHER).append(" >/dev/null 2>&1\n");
+        s.append("rm -f /data/data/").append(LAUNCHER).append("/databases/app_icons.db*\n");
+        s.append("rm -rf /data/data/").append(LAUNCHER).append("/cache/*\n");
 
         s.append("cmd overlay disable --user 0 ").append(ACCENT_PKG)
                 .append(" >/dev/null 2>&1\n");

@@ -153,6 +153,40 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
     done
     rm -f /tmp/zeros_lab.apk
 
+    # ZerOS Lab returns the live wallpaper on revert, which needs the privileged
+    # SET_WALLPAPER_COMPONENT permission. Privileged apps live in priv-app, so
+    # the old product/app copy is moved next to MitaWallpaper and the APK from
+    # the archive is always refreshed (a dirty flash must get the new build).
+    LAB="$SYS/product/priv-app/ZerOSLab"
+    if [ -d "$SYS/product/app/ZerOSLab" ]; then
+      rm -rf "$LAB"
+      mkdir -p "$SYS/product/priv-app"
+      mv "$SYS/product/app/ZerOSLab" "$LAB"
+    fi
+    mkdir -p "$LAB"
+    rm -rf "$LAB/oat"
+    if unzip -p "$ZIPFILE" ZerOSLab.apk > /tmp/zeros_lab.apk 2>/dev/null \
+       && [ -s /tmp/zeros_lab.apk ]; then
+      cat /tmp/zeros_lab.apk > "$LAB/ZerOSLab.apk"
+      chown 0:0 "$LAB/ZerOSLab.apk" 2>/dev/null
+      chmod 0644 "$LAB/ZerOSLab.apk" 2>/dev/null
+    else
+      ui_print "WARNING: ZerOSLab.apk is missing in the archive"
+    fi
+    rm -f /tmp/zeros_lab.apk
+
+    mkdir -p "$SYS/product/etc/permissions"
+    labperms="$SYS/product/etc/permissions/privapp-permissions-zerolab.xml"
+    if unzip -p "$ZIPFILE" privapp-permissions-zerolab.xml > "$labperms.new" 2>/dev/null \
+       && [ -s "$labperms.new" ]; then
+      cat "$labperms.new" > "$labperms" && rm -f "$labperms.new"
+      chown 0:0 "$labperms" 2>/dev/null
+      chmod 0644 "$labperms" 2>/dev/null
+    else
+      rm -f "$labperms.new"
+      ui_print "WARNING: privapp-permissions-zerolab.xml is missing in the archive"
+    fi
+
     # Square corners (radius 1dp) instead of the Beta 3 rounded overlay.
     if unzip -p "$ZIPFILE" ZerOSShape.apk > /tmp/zeros_shape.apk 2>/dev/null \
        && [ -s /tmp/zeros_shape.apk ]; then
@@ -186,9 +220,13 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
     fi
 
     chown -R 0:0 "$SYS/product/priv-app/ElevenZerOS" "$SYS/app/Magisk" 2>/dev/null
-    chmod 0755 "$SYS/product/priv-app/ElevenZerOS" "$SYS/app/Magisk" 2>/dev/null
+    chown -R 0:0 "$SYS/product/priv-app/ZerOSLab" 2>/dev/null
+    chmod 0755 "$SYS/product/priv-app/ElevenZerOS" "$SYS/app/Magisk" \
+               "$SYS/product/priv-app/ZerOSLab" 2>/dev/null
     chmod 0644 "$SYS/product/priv-app/ElevenZerOS/ElevenZerOS.apk" \
                "$SYS/app/Magisk/Magisk.apk" \
+               "$SYS/product/priv-app/ZerOSLab/ZerOSLab.apk" \
+               "$SYS/product/etc/permissions/privapp-permissions-zerolab.xml" \
                "$SYS/product/etc/permissions/privapp_whitelist_org.zeroc.music.xml" \
                "$SYS/etc/permissions/privapp-permissions-zerosetup.xml" 2>/dev/null
     if command -v chcon >/dev/null 2>&1; then
@@ -196,8 +234,10 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
         "$SYS/build.prop" \
         "$SYS/priv-app/ZerOSSetup/ZerOSSetup.apk" \
         "$SYS/etc/permissions/privapp-permissions-zerosetup.xml" \
+        "$SYS/product/etc/permissions/privapp-permissions-zerolab.xml" \
         "$SYS/product/etc/permissions/privapp_whitelist_org.zeroc.music.xml" \
         "$SYS/app/Magisk/Magisk.apk" \
+        "$SYS/product/priv-app/ZerOSLab/ZerOSLab.apk" \
         "$SYS/product/priv-app/ElevenZerOS/ElevenZerOS.apk" 2>/dev/null
       chcon u:object_r:vendor_overlay_file:s0 \
         "$SYS/product/overlay/ZerOSShape.apk" 2>/dev/null
