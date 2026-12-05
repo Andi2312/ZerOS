@@ -1,5 +1,6 @@
 package org.zeroc.setup;
 
+import android.app.UiModeManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -30,6 +31,8 @@ public class BootReceiver extends BroadcastReceiver {
 
     private static final String CLOCK_SECONDS = "clock_seconds";
     private static final String NAV_BAR_INVERSE = "sysui_nav_bar_inverse";
+    private static final String UI_NIGHT_MODE = "ui_night_mode";
+    private static final String UI_NIGHT_MODE_OVERRIDE = "ui_night_mode_override";
     private static final String ENABLED_LISTENERS = "enabled_notification_listeners";
     private static final String SHELL_LISTENER =
             "org.zeroc.shell/org.zeroc.shell.NotifListener";
@@ -45,7 +48,27 @@ public class BootReceiver extends BroadcastReceiver {
         if (Settings.Secure.getInt(context.getContentResolver(), NAV_BAR_INVERSE, -1) == -1) {
             Settings.Secure.putInt(context.getContentResolver(), NAV_BAR_INVERSE, 1);
         }
+        seedDarkTheme(context);
         addShellListener(context);
+    }
+
+    /**
+     * Seeds the dark theme once. marmite ships config_lockDayNightMode=true and
+     * config_defaultNightMode=MODE_NIGHT_NO, so only an app holding
+     * MODIFY_DAY_NIGHT_MODE can switch it. setNightMode() also persists
+     * ui_night_mode, which makes the next boot a no-op. If either the mode or
+     * its override is already stored, the user has chosen, so leave it alone.
+     */
+    private static void seedDarkTheme(Context context) {
+        if (Settings.Secure.getInt(context.getContentResolver(), UI_NIGHT_MODE, -1) != -1
+                || Settings.Secure.getInt(context.getContentResolver(),
+                        UI_NIGHT_MODE_OVERRIDE, -1) != -1) {
+            return;
+        }
+        UiModeManager ui = (UiModeManager) context.getSystemService(Context.UI_MODE_SERVICE);
+        if (ui != null) {
+            ui.setNightMode(UiModeManager.MODE_NIGHT_YES);
+        }
     }
 
     /** Adds the bar's listener next to whatever the user already has enabled. */

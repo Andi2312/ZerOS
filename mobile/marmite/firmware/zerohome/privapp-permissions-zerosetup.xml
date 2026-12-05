@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ZerOS Setup writes two secure settings once (clock seconds, inverted nav
-     buttons). marmite runs with ro.control_privapp_permissions=enforce, so a
-     priv-app that requests a privileged permission must be whitelisted here or
-     the boot fails. The app is platform-signed as well. -->
+<!-- ZerOS Setup writes the first-boot defaults once (clock seconds, inverted
+     nav buttons, dark theme). marmite runs with
+     ro.control_privapp_permissions=enforce, so a priv-app that requests a
+     privileged permission must be whitelisted here or the boot fails. The app
+     is platform-signed as well. -->
 <permissions>
     <privapp-permissions package="org.zeroc.setup">
         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+        <permission name="android.permission.MODIFY_DAY_NIGHT_MODE"/>
     </privapp-permissions>
 </permissions>

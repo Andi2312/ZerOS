@@ -5,8 +5,9 @@ ZerOS I 1.0 beta3 для Wileyfox Swift 2 (marmite)
 ---------------
 Ставит ZerOS Home (Lawnchair 2.1) системным лаунчером, делает его QuickStep
 системным списком последних приложений и задаёт дефолты ZerOS для чистого
-/data: секунды на часах, все значки в статусбаре, инвертированные кнопки
-навигации, набор плиток в шторке, системные профили и разрешения Lawnchair.
+/data: секунды на часах, тёмная тема, все значки в статусбаре, инвертированные
+кнопки навигации, набор плиток в шторке, системные профили и разрешения
+Lawnchair.
 Заодно убирает Trebuchet: в этой сборке LineageOS он не запрашивает
 MANAGE_ACTIVITY_STACKS/STATUS_BAR, его собственный обзор падает, и он
 конкурирует с Lawnchair за роль HOME. Всё пишется прямо в /system, Magisk
@@ -56,12 +57,16 @@ default-permissions выдаёт Lawnchair все опасные (runtime) пр�
 Дефолты, которые нельзя задать ресурсом
 ---------------------------------------
 У clock_seconds и sysui_nav_bar_inverse нет def_*-ресурсов в SettingsProvider,
-поэтому оверлеем их не выставить. Их один раз пишет ZerOSSetup.apk:
-платформенно подписанный priv-app с WRITE_SECURE_SETTINGS, ловит
-BOOT_COMPLETED, делает два Settings.Secure.putInt и отключает свой receiver.
-То есть на одни /data ровно один запуск; ручные изменения пользователя потом
-не перетираются. Если сбросить данные приложения, receiver снова включится,
-но данные и так стёрты, так что сид повторится к месту.
+поэтому оверлеем их не выставить. Тёмную тему дополнительно блокирует
+config_lockDayNightMode: переключить её может только приложение с
+MODIFY_DAY_NIGHT_MODE. Всё это пишет ZerOSSetup.apk — платформенно
+подписанный priv-app с WRITE_SECURE_SETTINGS и MODIFY_DAY_NIGHT_MODE. Он
+ловит BOOT_COMPLETED и добивает только недостающее: два
+Settings.Secure.putInt (clock_seconds, sysui_nav_bar_inverse) и
+UiModeManager.setNightMode(MODE_NIGHT_YES), если ui_night_mode и
+ui_night_mode_override ещё не заданы. Уже выставленные значения не
+перетираются, поэтому ручной выбор (в том числе светлой темы) сохраняется.
+Если сбросить данные приложения, сид повторится к месту.
 
 icon_blacklist писать не нужно: пустое значение и есть дефолт, все значки
 показываются. Плитки шторки задаёт ZerOSQs.apk.
@@ -92,7 +97,7 @@ classes.dex в apk -> zipalign -> apksigner платформенным ключ�
   Lawnchair.apk     md5 d341f2af14b8afd35d13688bf9e95d55 (копия исходника)
   ZerOSRecents.apk  md5 d92799cfa6fce4da93644e9e2540d534
   ZerOSQs.apk       md5 307aa7858496886d968f38830e045a75
-  ZerOSSetup.apk    md5 b36e627f9d58a39c1b5f57aa33010cf6
+  ZerOSSetup.apk    md5 fd425f16d9e7eba4d77c7dec0c44b363
   profiles.xml      md5 6f58dc48816c9d1e273e031e44c921e8
 
 Установка
