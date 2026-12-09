@@ -69,7 +69,7 @@ image_size() {
   unzip -l "$ZIPFILE" | awk -v f="$1" '$NF == f { print $1; exit }'
 }
 
-ui_print "ZerOS I 1.0 beta5 - Samsung Galaxy A5 2016 (a5xelte)"
+ui_print "ZerOS I 1.0 - Samsung Galaxy A5 2016 (a5xelte)"
 
 umount /system 2>/dev/null
 umount /system_root 2>/dev/null
@@ -209,7 +209,7 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
 
     # Beta 5 is shown on the phone only, the site is not touched.
     if [ -f "$SYS/build.prop" ]; then
-      sed 's/1\.0-beta[0-9][0-9]*/1.0-beta5/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
+      sed 's/1\.0-beta[0-9][0-9]*/1.0/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
         && cat "$SYS/build.prop.new" > "$SYS/build.prop" \
         && rm -f "$SYS/build.prop.new"
     fi
@@ -242,7 +242,7 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
   fi
   umount /mnt/zerosys 2>/dev/null
 else
-  ui_print "WARNING: cannot mount the system partition to apply Beta 5"
+  ui_print "WARNING: cannot mount the system partition to apply ZerOS 1.0"
 fi
 
 # The LineageOS system profiles live in user data (/data/system/profiles.xml),

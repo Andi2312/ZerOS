@@ -55,7 +55,7 @@ DIST = os.path.join(ROOT, 'dist')
 ZERO = os.path.join(os.path.dirname(ROOT), 'zerohome')
 MOBILE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 MARMITE = os.path.join(MOBILE, 'marmite', 'firmware')
-VERSION = '1.0-beta5'
+VERSION = '1.0'
 OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-full.zip' % VERSION)
 SEVEN_ZIP = r'C:\Program Files (x86)\AOMEI Partition Assistant\7z.exe'
 

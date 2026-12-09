@@ -24,7 +24,7 @@ ROOT = HERE
 DIST = os.path.join(ROOT, 'dist')
 STOCK = os.path.join(ROOT, 'direct', 'build.prop.stock')
 ZERO = os.path.join(os.path.dirname(ROOT), 'zerohome')
-VERSION = '1.0-beta5'
+VERSION = '1.0'
 OUT = os.path.join(DIST, 'ZerOS-I-%s-a5xelte-patch.zip' % VERSION)
 
 sys.path.insert(0, ROOT)
