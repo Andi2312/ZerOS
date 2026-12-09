@@ -14,15 +14,15 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
 | Память | 2 ГБ ОЗУ, 16 ГБ ПЗУ |
 | Экран | 1080×1920, 480 dpi |
 | База | LineageOS 17.1 (`lineage-17.1-20220213-NIGHTLY-a5xelte`), Android 10, API 29 |
-| Сборка | ZerOS I 1.0-beta2, файлы в `/system` |
+| Сборка | ZerOS I 1.0-beta5, файлы в `/system` |
 | Root | Magisk 31.0 (нужен только для root, не для ZerOS) |
 
 ## Состояние
 
 - Свойства ZerOS — в `/system/build.prop` (штатный файл сохранён рядом как
   `build.prop.lineage`): `ro.product.name=Zeros_a5xelte`,
-  `ro.build.display.id=Zeros_a5xelte 1.0-beta3 …`,
-  `ro.lineage.version=1.0-beta3`, `ro.lineage.releasetype=OFFICIAL`.
+  `ro.build.display.id=Zeros_a5xelte 1.0-beta5 …`,
+  `ro.lineage.version=1.0-beta5`, `ro.lineage.releasetype=OFFICIAL`.
 - Загрузочная анимация — `/system/media/bootanimation.zip` на весь экран.
 - Статические RRO-темы, логотип и заголовок обновлятора (вместо «LineageOS» —
   «ZerOS») — `/system/product/overlay/ZerOS*.apk` с контекстом
@@ -35,6 +35,16 @@ LineageOS 17.1 — база, а свойства, интерфейс, загру
   включает живой фон, в остальное время его не видно.
 - Magisk-модуль `zerobrand-a5xelte` удалён; папка `firmware/zerobrand`
   осталась сборщиком, а её zip — запасной вариант установки.
+
+### Beta 5
+
+- Фурри-режим (ZerOS Lab): обычный статический акцент `ZerOSAccent.apk` на
+  время режима убирается в `/data/adb/zeros_furry_backup/overlay/` и
+  возвращается при откате; у фурри-оверлея `priority=100`, поэтому он больше
+  не проигрывает соседнему акценту.
+- Выход из фурри-режима: живые обои ZerOS возвращаются и на экран блокировки —
+  компонент ставится до `clear(FLAG_LOCK)`, при ошибке снятие повторяется.
+- Остальное — как в Beta 4 (ZerOS Lab вместо Email, острые углы, музыка ZerOS).
 
 ### Beta 3
 
@@ -68,7 +78,7 @@ ZerOS Home как HOME, recents QuickStep, все оверлеи `STATE_ENABLED_
 python firmware\zerobrand\make_full_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta3-a5xelte-full.zip` — Install в
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta5-a5xelte-full.zip` — Install в
 TWRP, затем Reboot to system. Внутри `boot.img` (стоковый LineageOS 17.1),
 `system.img` — образ раздела с ZerOS и `profiles.xml`. Установщик стримит
 образы на разделы, расширяет файловую систему system до всего раздела,
@@ -94,7 +104,7 @@ vendor у A5 нет (`/vendor` → `/system/vendor`), поэтому образ 
 python firmware\zerobrand\make_patch_zip.py
 ```
 
-`firmware\zerobrand\dist\ZerOS-I-1.0-beta3-a5xelte-patch.zip` (26,7 МБ) —
+`firmware\zerobrand\dist\ZerOS-I-1.0-beta5-a5xelte-patch.zip` (26,7 МБ) —
 Install в TWRP, затем Reboot to system. Установщик распаковывает payload,
 сверяет его md5, монтирует раздел, копирует файлы с нужными правами и
 контекстами (Lawnchair, ZerOSSetup, оверлеи, whitelist, дефолтные права),

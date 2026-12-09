@@ -69,11 +69,8 @@ image_size() {
   unzip -l "$ZIPFILE" | awk -v f="$1" '$NF == f { print $1; exit }'
 }
 
-ui_print "ZerOS I 1.0 beta4 - Samsung Galaxy A5 2016 (a5xelte)"
-ui_print "Full install: boot, system"
-ui_print " "
+ui_print "ZerOS I 1.0 beta5 - Samsung Galaxy A5 2016 (a5xelte)"
 
-ui_print "Unmounting partitions..."
 umount /system 2>/dev/null
 umount /system_root 2>/dev/null
 umount /mnt/zerosys 2>/dev/null
@@ -95,7 +92,6 @@ done
 # grow the filesystem back to the whole partition after writing it.
 part_of system || die "system partition not found"
 if command -v resize2fs >/dev/null 2>&1; then
-  ui_print "Growing system filesystem..."
   resize2fs "$PART" >/dev/null 2>&1 \
     || ui_print "WARNING: resize2fs failed, system stays at image size"
   sync
@@ -105,7 +101,6 @@ fi
 # Email, rounded corners, Setup v1). Patch the mounted partition now: files
 # that already exist are overwritten in place (the inode keeps its SELinux
 # context), the new ones get an explicit label.
-ui_print "Applying ZerOS Beta 4..."
 part_of system || die "system partition not found"
 mkdir -p /mnt/zerosys
 if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
@@ -212,9 +207,9 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
     fi
     rm -f /tmp/magisk.apk
 
-    # Beta 4 is shown on the phone only, the site is not touched.
+    # Beta 5 is shown on the phone only, the site is not touched.
     if [ -f "$SYS/build.prop" ]; then
-      sed 's/1\.0-beta3/1.0-beta4/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
+      sed 's/1\.0-beta[0-9][0-9]*/1.0-beta5/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
         && cat "$SYS/build.prop.new" > "$SYS/build.prop" \
         && rm -f "$SYS/build.prop.new"
     fi
@@ -244,18 +239,16 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
     fi
 
     sync
-    ui_print "Beta 4 payload applied."
   fi
   umount /mnt/zerosys 2>/dev/null
 else
-  ui_print "WARNING: cannot mount the system partition to apply Beta 4"
+  ui_print "WARNING: cannot mount the system partition to apply Beta 5"
 fi
 
 # The LineageOS system profiles live in user data (/data/system/profiles.xml),
 # so they are seeded here: after a data wipe the file is gone. An existing one
 # is never touched.
 if grep -q ' /data ' /proc/mounts && [ ! -f /data/system/profiles.xml ]; then
-  ui_print "Seeding system profiles..."
   mkdir -p /data/system
   unzip -p "$ZIPFILE" profiles.xml > /data/system/profiles.xml 2>/dev/null
   if [ -s /data/system/profiles.xml ]; then
@@ -271,16 +264,11 @@ fi
 # The Magisk module would shadow the files just written.
 if [ -d /data/adb/modules/zerobrand-a5xelte ]; then
   rm -rf /data/adb/modules/zerobrand-a5xelte /data/adb/modules_update/zerobrand-a5xelte
-  ui_print "Magisk module removed (ZerOS now lives in /system)"
 fi
 
-ui_print "Clearing package and resource caches..."
 if [ -d /data/system/package_cache ]; then
   rm -rf /data/system/package_cache/* 2>/dev/null
 fi
 if [ -d /data/resource-cache ]; then
   rm -rf /data/resource-cache/* 2>/dev/null
 fi
-
-ui_print " "
-ui_print "Done. Reboot to system."

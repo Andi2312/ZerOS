@@ -4,14 +4,23 @@ import android.app.WallpaperManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.res.AssetManager;
+import android.util.DisplayMetrics;
 import android.util.Log;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
+import java.util.zip.CRC32;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 /**
  * Фурри-режим: применение и полный откат.
@@ -34,6 +43,8 @@ final class Furry {
     static final String MODULE = "/data/adb/modules/zeros_furry";
     static final String BACKUP = "/data/adb/zeros_furry_backup";
     static final String ACCENT_APK = "/system/product/overlay/ZerOSAccentFurry.apk";
+    /** Обычный (не фурри) акцент ZerOS; на время фурри убирается в бэкап. */
+    static final String ACCENT_PLAIN = "/system/product/overlay/ZerOSAccent.apk";
     static final String WALL_PKG = "com.zeroc.mitawallpaper";
     static final String WALL_SERVICE = "com.zeroc.mitawallpaper.MitaWallpaperService";
 
@@ -87,29 +98,48 @@ final class Furry {
     static boolean restoreWallpaper(Context c) {
         WallpaperManager wm = WallpaperManager.getInstance(c);
 
-        // На экране блокировки лежала фурри-картинка. Снимаем её до возврата
-        // живой обоимы, иначе блокировка останется статической.
+        // На экране блокировки лежала фурри-картинка. На LOS 17.1 порядок
+        // важен: сначала ставим живой компонент, и только потом снимаем
+        // статическую картинку, иначе блокировка остаётся картинкой.
+        // Домашний экран чистим заранее — компонент должен встать на пустое
+        // место, а не поверх другого статического слоя.
         try {
-            wm.clear(WallpaperManager.FLAG_LOCK);
+            wm.clear(WallpaperManager.FLAG_SYSTEM);
         } catch (Throwable t) {
-            Log.w("ZerOSLab", "lock wallpaper: " + t);
+            Log.w("ZerOSLab", "system wallpaper: " + t);
         }
 
+        boolean ok = false;
         try {
             ComponentName comp = new ComponentName(WALL_PKG, WALL_SERVICE);
             Method m = WallpaperManager.class.getMethod(
                     "setWallpaperComponent", ComponentName.class);
             m.invoke(wm, comp);
-            return true;
+            ok = true;
         } catch (Throwable t) {
             Log.w("ZerOSLab", "live wallpaper: " + t);
+        }
+
+        try {
+            wm.clear(WallpaperManager.FLAG_LOCK);
+        } catch (Throwable t) {
+            Log.w("ZerOSLab", "lock wallpaper: " + t);
+            // Повторная попытка: на A5 первый clear иногда молча не срабатывает.
             try {
-                wm.clear();
-                return true;
-            } catch (Throwable t2) {
-                return false;
+                wm.clear(WallpaperManager.FLAG_LOCK);
+            } catch (Throwable ignored) {
             }
         }
+
+        if (!ok) {
+            try {
+                wm.clear();
+                ok = true;
+            } catch (Throwable t) {
+                Log.w("ZerOSLab", "fallback wallpaper: " + t);
+            }
+        }
+        return ok;
     }
 
     // --- root: применить -------------------------------------------------
@@ -134,6 +164,16 @@ final class Furry {
         String boot = find(am, "bootanimation.");
         if (boot != null) {
             String p = extract(c, "furry/" + boot, new File(cache, "bootanimation.zip"));
+            // Анимация в теме нарисована под 720x1280. На экране другого
+            // разрешения правим desc.txt, иначе кадр центрируется с полями.
+            if (!p.isEmpty()) {
+                try {
+                    File fit = fitBootanimation(c, new File(p));
+                    if (fit != null) { p = fit.getAbsolutePath(); }
+                } catch (IOException e) {
+                    Log.w("ZerOSLab", "bootanimation fit: " + e);
+                }
+            }
             s.append("cat '").append(p).append("' > /system/media/bootanimation.zip")
                     .append(" && chmod 644 /system/media/bootanimation.zip")
                     .append(" && chcon u:object_r:system_file:s0 /system/media/bootanimation.zip 2>/dev/null")
@@ -171,6 +211,13 @@ final class Furry {
         // проверке подписи).
         if (has(am, "furry/accent.apk")) {
             String p = extract(c, "furry/accent.apk", new File(cache, "accent.apk"));
+            // Обычный акцент ZerOS конфликтует с фурри: два статических RRO
+            // на один target/category, и побеждает не наш. Поэтому на время
+            // фурри прячем его в бэкап (один раз) и убираем из overlay.
+            s.append("mkdir -p $B/overlay\n");
+            s.append("[ -f ").append(ACCENT_PLAIN).append(" ] && [ ! -f $B/overlay/ZerOSAccent.apk ]")
+                    .append(" && cp -f ").append(ACCENT_PLAIN).append(" $B/overlay/ZerOSAccent.apk\n");
+            s.append("rm -f ").append(ACCENT_PLAIN).append("; echo '@@accent plain off'\n");
             s.append("cp -f '").append(p).append("' ").append(ACCENT_APK)
                     .append(" && chmod 644 ").append(ACCENT_APK)
                     .append(" && chcon u:object_r:vendor_overlay_file:s0 ").append(ACCENT_APK)
@@ -221,6 +268,12 @@ final class Furry {
         s.append("if [ -f $B/fontname ]; then rm -f \"/system/fonts/$(cat $B/fontname)\"; fi\n");
         s.append("echo '@@font off'\n");
         s.append("rm -f ").append(ACCENT_APK).append("; echo '@@accent off'\n");
+        // Возвращаем обычный акцент, спрятанный при входе в фурри.
+        s.append("[ -f $B/overlay/ZerOSAccent.apk ] && cp -f $B/overlay/ZerOSAccent.apk ")
+                .append(ACCENT_PLAIN)
+                .append(" && chmod 644 ").append(ACCENT_PLAIN)
+                .append(" && chcon u:object_r:vendor_overlay_file:s0 ").append(ACCENT_PLAIN)
+                .append(" 2>/dev/null; echo '@@accent restore'\n");
         s.append("rm -rf ").append(MODULE).append('\n');
 
         // Сначала снимаем икон-пак, потом перезапускаем лончер: он загрузит
@@ -269,6 +322,85 @@ final class Furry {
         } catch (IOException ignored) {
         }
         return null;
+    }
+
+    /**
+     * Подгоняет desc.txt внутри bootanimation.zip под разрешение экрана.
+     * В теме анимация нарисована под 720x1280; на телефоне с другим экраном
+     * кадр центрируется и по краям остаются поля. Возвращает новый файл или
+     * null, если править нечего.
+     */
+    static File fitBootanimation(Context c, File src) throws IOException {
+        // Размер берём у самого дисплея: метрики окна меньше на высоту
+        // навигационной панели (на marmite это 1280 - 96 = 1184).
+        DisplayMetrics dm = new DisplayMetrics();
+        android.view.Display d = ((android.view.WindowManager)
+                c.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+        d.getRealMetrics(dm);
+        String want = dm.widthPixels + " " + dm.heightPixels;
+
+        File dst = new File(src.getParentFile(), "bootanimation-fit.zip");
+        boolean changed = false;
+
+        ZipInputStream in = new ZipInputStream(
+                new BufferedInputStream(new FileInputStream(src)));
+        ZipOutputStream out = new ZipOutputStream(
+                new BufferedOutputStream(new FileOutputStream(dst)));
+        try {
+            ZipEntry e;
+            while ((e = in.getNextEntry()) != null) {
+                String name = e.getName();
+                byte[] data = readAll(in);
+                if ("desc.txt".equals(name)) {
+                    String text = new String(data, "UTF-8");
+                    String[] lines = text.split("\n", -1);
+                    if (lines.length > 0) {
+                        String[] f = lines[0].trim().split("\\s+");
+                        String fps = f.length > 2 ? f[2] : "30";
+                        String line = want + " " + fps;
+                        if (!line.equals(lines[0].trim())) {
+                            lines[0] = line;
+                            changed = true;
+                        }
+                        StringBuilder sb = new StringBuilder();
+                        for (int i = 0; i < lines.length; i++) {
+                            if (i > 0) { sb.append('\n'); }
+                            sb.append(lines[i]);
+                        }
+                        data = sb.toString().getBytes("UTF-8");
+                    }
+                }
+                // bootanimation читает только записи без сжатия.
+                CRC32 crc = new CRC32();
+                crc.update(data);
+                ZipEntry o = new ZipEntry(name);
+                o.setMethod(ZipEntry.STORED);
+                o.setSize(data.length);
+                o.setCompressedSize(data.length);
+                o.setCrc(crc.getValue());
+                out.putNextEntry(o);
+                out.write(data);
+                out.closeEntry();
+            }
+        } finally {
+            out.close();
+            in.close();
+        }
+
+        if (!changed) {
+            //noinspection ResultOfMethodCallIgnored
+            dst.delete();
+            return null;
+        }
+        return dst;
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        byte[] tmp = new byte[65536];
+        int n;
+        while ((n = in.read(tmp)) > 0) { buf.write(tmp, 0, n); }
+        return buf.toByteArray();
     }
 
     static String extract(Context c, String asset, File dst) {

@@ -166,7 +166,7 @@ try {
     android:versionName="1.0">
     <overlay android:targetPackage="android"
         android:category="android.theme.customization.accent_color"
-        android:priority="1"
+        android:priority="100"
         android:isStatic="true" />
     <application android:hasCode="false" android:label="@string/zeroc_accent_label" />
 </manifest>

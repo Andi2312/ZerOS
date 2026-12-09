@@ -30,7 +30,7 @@ die() {
   exit 1
 }
 
-ui_print "ZerOS I 1.0 beta3 - Samsung Galaxy A5 2016 (a5xelte)"
+ui_print "ZerOS I 1.0 beta5 - Samsung Galaxy A5 2016 (a5xelte)"
 ui_print "System patch: files are written into /system"
 ui_print "Home: ZerOS Home (Lawnchair) + QuickStep recents, ZerOS defaults"
 ui_print " "

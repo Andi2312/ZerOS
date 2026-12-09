@@ -57,9 +57,7 @@ image_size() {
   unzip -l "$ZIPFILE" | awk -v f="$1" '$NF == f { print $1; exit }'
 }
 
-ui_print "ZerOS I 1.0 - Wileyfox Swift 2 (marmite)"
-ui_print "Full install: boot, vendor, system"
-ui_print " "
+ui_print "ZerOS I 1.0 beta5 - Wileyfox Swift 2 (marmite)"
 
 TMP=/tmp/zerofull
 rm -rf "$TMP"
@@ -67,7 +65,6 @@ mkdir -p "$TMP" || die "cannot create $TMP"
 unzip -p "$ZIPFILE" md5sums.txt > "$TMP/md5sums.txt" 2>/dev/null
 [ -s "$TMP/md5sums.txt" ] || die "archive has no md5sums.txt"
 
-ui_print "Unmounting partitions..."
 umount /system 2>/dev/null
 umount /system_root 2>/dev/null
 umount /vendor 2>/dev/null
@@ -91,7 +88,6 @@ done
 # grow the filesystem back to the whole partition after writing it.
 part_of system || die "system partition not found"
 if command -v resize2fs >/dev/null 2>&1; then
-  ui_print "Growing system filesystem..."
   resize2fs "$PART" >/dev/null 2>&1 \
     || ui_print "WARNING: resize2fs failed, system stays at image size"
   sync
@@ -104,7 +100,6 @@ fi
 #
 # The image may keep its files in the partition root or under /system (this
 # one does), so the base directory is detected rather than assumed.
-ui_print "Replacing built-in email with ZerOS Lab..."
 mkdir -p /mnt/zerosys
 if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
   installed=0
@@ -161,7 +156,6 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
       mv /tmp/magisk.apk "$SYS/app/Magisk/Magisk.apk"
       chown 0:0 "$SYS/app/Magisk/Magisk.apk" 2>/dev/null
       chmod 0644 "$SYS/app/Magisk/Magisk.apk" 2>/dev/null
-      ui_print "Magisk manager installed."
     else
       rm -f /tmp/magisk.apk
     fi
@@ -216,10 +210,10 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
       ui_print "WARNING: privapp-permissions-zerolab.xml is missing in the archive"
     fi
 
-    # Beta 4: version is shown on the phone only, the site is not touched.
+    # Beta 5: version is shown on the phone only, the site is not touched.
     # cat into the same inode keeps the SELinux label of build.prop intact.
     if [ -f "$SYS/build.prop" ]; then
-      sed 's/1\.0-beta3/1.0-beta4/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
+      sed 's/1\.0-beta[0-9][0-9]*/1.0-beta5/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
         && cat "$SYS/build.prop.new" > "$SYS/build.prop" \
         && rm -f "$SYS/build.prop.new"
       chown 0:0 "$SYS/build.prop" 2>/dev/null
@@ -247,9 +241,9 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
   sync
   umount /mnt/zerosys 2>/dev/null
   if [ "$installed" -eq 1 ]; then
-    ui_print "ZerOS Lab is preinstalled, Email is removed."
+    :
   elif [ "$removed" -eq 1 ]; then
-    ui_print "Built-in email client removed."
+    :
   else
     ui_print "WARNING: email app not found in the system image"
   fi
@@ -257,7 +251,6 @@ else
   ui_print "WARNING: cannot mount system image to replace email"
 fi
 
-ui_print "Clearing package and resource caches..."
 if [ -d /data/system/package_cache ]; then
   rm -rf /data/system/package_cache/* 2>/dev/null
 fi
@@ -269,7 +262,6 @@ fi
 # archive: after a data wipe /data/system/profiles.xml is gone. An existing
 # file is never touched.
 if grep -q ' /data ' /proc/mounts && [ ! -f /data/system/profiles.xml ]; then
-  ui_print "Seeding system profiles..."
   mkdir -p /data/system || die "cannot create /data/system"
   chown 1000:1000 /data/system 2>/dev/null
   chmod 0775 /data/system 2>/dev/null
@@ -285,6 +277,3 @@ if grep -q ' /data ' /proc/mounts && [ ! -f /data/system/profiles.xml ]; then
 fi
 
 rm -rf "$TMP"
-
-ui_print " "
-ui_print "Done. Reboot to system (first boot 2-5 minutes)."
