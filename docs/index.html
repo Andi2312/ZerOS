@@ -565,8 +565,8 @@
 
       <div class="devices">
         <article class="dev rv">
-          <div class="top"><div><div class="devcode">marmite</div><h3>Wileyfox Swift 2</h3></div><span class="st work">под конструкцией</span></div>
-          <p>Сборка 1.0 переделывается: выложенный архив оказался не тем. Вернём, когда починим.</p>
+          <div class="top"><div><div class="devcode">marmite</div><h3>Wileyfox Swift 2</h3></div><span class="st work">1.0 — под конструкцией</span></div>
+          <p>Доступны более ранние сборки (Beta 4 и старее) — в «Загрузках». Сборка 1.0 переделывается.</p>
           <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span></div>
         </article>
         <article class="dev rv" style="justify-content:center;background:linear-gradient(150deg,rgba(255,45,111,.14),rgba(37,216,232,.07));border-color:rgba(255,45,111,.35)">
@@ -638,7 +638,7 @@ System + boot</p>
       <span>это невероятно <b>холодно</b> </span><span class="sep">◆</span>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
-      <span>marmite — под конструкцией</span><span class="sep">◆</span>
+      <span>1.0 на marmite — под конструкцией</span><span class="sep">◆</span>
       <span>1.0 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
@@ -646,7 +646,7 @@ System + boot</p>
       <span>это невероятно <b>холодно</b> </span><span class="sep">◆</span>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
-      <span>marmite — под конструкцией</span><span class="sep">◆</span>
+      <span>1.0 на marmite — под конструкцией</span><span class="sep">◆</span>
       <span>1.0 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
@@ -661,7 +661,7 @@ System + boot</p>
 
       <div class="steps">
         <div>
-          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases, файл <code>ZerOS-I-1.0-a5xelte-full.zip</code> (~547 МБ). Сборка для marmite пока <b>под конструкцией</b>.</p></div></div>
+          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases: a5xelte — <code>ZerOS-I-1.0-a5xelte-full.zip</code> (~547 МБ); marmite — более ранние сборки (Beta 4 и старее). Сборка marmite 1.0 пока <b>под конструкцией</b>.</p></div></div>
           <div class="step rv"><div class="num">2</div><div><h4>Установи в TWRP</h4><p>Install → выбери zip. Установщик запишет boot и system.</p></div></div>
           <div class="step rv"><div class="num">3</div><div><h4>Перезагрузись</h4><p>Первый запуск дольше обычного. Magisk уже внутри: менеджер установится сам при первом запуске, root готов.</p></div></div>
         </div>
@@ -693,7 +693,7 @@ System + boot</p>
         <p style="margin:0 0 8px;color:#fff;font-weight:650;font-size:14px">Текущий релиз</p>
         <p style="margin:0 0 4px;font-size:13.5px">ZerOS I 1.0 · a5xelte</p>
         <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">573 690 489 байт</p>
-        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">marmite — под конструкцией</p>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">marmite — 1.0 под конструкцией</p>
         <div class="hash">SHA-256: нет брат</div>
       </div>
       <div>
@@ -709,7 +709,7 @@ System + boot</p>
 <div class="lb" id="lb"><button aria-label="Закрыть">×</button><img alt="Скриншот"></div>
 <a class="up" id="up" href="#top" aria-label="Наверх">↑</a>
 
-<script src="releases.js?v=20261217000000"></script>
+<script src="releases.js?v=20261217010000"></script>
 <script data-goatcounter="https://zerosos.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 <script>
@@ -929,10 +929,17 @@ const dlWord = n => {
         '</span></div>' +
         '</div>';
     }
+    const firstActive = d.versions.findIndex(function(v){ return !v.disabled; });
     const versions = d.versions.map(function(v, i){
+      if (v.disabled){
+        return '<span class="dl-ver off" aria-disabled="true" title="' + v.file + '">' +
+          '<span class="v">' + v.label + '</span>' +
+          '<span class="m">под конструкцией</span>' +
+          '</span>';
+      }
       return '<a class="dl-ver" href="' + v.url + '" target="_blank" rel="noopener" data-file="' + v.file + '" title="' + v.file + ' · ' + bytes(v.size) + '">' +
         '<span class="v">' + v.label + '</span>' +
-        (i === 0 ? '<span class="fresh">новое</span>' : '') +
+        (i === firstActive ? '<span class="fresh">новое</span>' : '') +
         '<span class="m" data-mb="' + mb(v.size) + '">' + mb(v.size) + (v.downloads > 0 ? ' · ' + v.downloads + ' ' + dlWord(v.downloads) : '') + '</span>' +
         '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>' +
         '</a>';
