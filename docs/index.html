@@ -292,6 +292,9 @@
     color:color-mix(in srgb,var(--pink) 25%,#fff)}
   .dl-ver svg{opacity:.55}
   .dl-ver:hover svg{opacity:1}
+  .dl-ver.off{cursor:not-allowed;border-style:dashed;opacity:.8}
+  .dl-ver.off:hover{transform:none;border-color:var(--line);background:rgba(255,255,255,.03);color:inherit}
+  .dl-ver.off .v{color:var(--muted);font-weight:600}
   .dl-note{margin:14px 0 0;font-size:13px;color:var(--muted)}
   .dl-note a{color:var(--pink-soft);text-decoration:underline;text-underline-offset:2px}
   @media(max-width:720px){.dl-row{grid-template-columns:1fr;gap:10px;padding:16px 18px}}
@@ -561,11 +564,10 @@
       <p class="sub rv">Релизы не пересекаются: у каждого устройства или стенда свой канал в Releases и своя нумерация. Внутри канала лежат файлы всех версий — старая сборка никогда не затирается новой.</p>
 
       <div class="devices">
-        <article class="dev rv" style="justify-content:center;background:linear-gradient(150deg,rgba(255,45,111,.14),rgba(37,216,232,.07));border-color:rgba(255,45,111,.35)">
-          <div class="top"><div><div class="devcode">marmite</div><h3>Wileyfox Swift 2</h3></div><span class="st done">Есть · 1.0</span></div>
-          <p>Первый живой релиз: Full Zip, I gen, 1.0
-System + boot + vendor</p>
-          <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span><span class="chip">1.0</span></div>
+        <article class="dev rv">
+          <div class="top"><div><div class="devcode">marmite</div><h3>Wileyfox Swift 2</h3></div><span class="st work">под конструкцией</span></div>
+          <p>Сборка 1.0 переделывается: выложенный архив оказался не тем. Вернём, когда починим.</p>
+          <div class="meta"><span class="chip">Android 10</span><span class="chip">ZerOS I</span></div>
         </article>
         <article class="dev rv" style="justify-content:center;background:linear-gradient(150deg,rgba(255,45,111,.14),rgba(37,216,232,.07));border-color:rgba(255,45,111,.35)">
           <div class="top"><div><div class="devcode">a5xelte</div><h3>Galaxy A5 2016</h3></div><span class="st done">Есть · 1.0</span></div>
@@ -636,7 +638,7 @@ System + boot</p>
       <span>это невероятно <b>холодно</b> </span><span class="sep">◆</span>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
-      <span>1.0 на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
+      <span>marmite — под конструкцией</span><span class="sep">◆</span>
       <span>1.0 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
@@ -644,7 +646,7 @@ System + boot</p>
       <span>это невероятно <b>холодно</b> </span><span class="sep">◆</span>
       <span>Legacy</span><span class="sep">◆</span>
       <span>Classic</span><span class="sep">◆</span>
-      <span>1.0 на WilleyFox swift 2 Вышла!</span><span class="sep">◆</span>
+      <span>marmite — под конструкцией</span><span class="sep">◆</span>
       <span>1.0 на Galaxy A5 2016 Вышла!</span><span class="sep">◆</span>
       <span>GTA 6 Вышла</span><span class="sep">◆</span>
       <span>Мы все умрем!</span><span class="sep">◆</span>
@@ -659,7 +661,7 @@ System + boot</p>
 
       <div class="steps">
         <div>
-          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases, файл <code>ZerOS-I-1.0-marmite-full.zip</code> (~660 МБ) или <code>ZerOS-I-1.0-a5xelte-full.zip</code> (~547 МБ).</p></div></div>
+          <div class="step rv"><div class="num">1</div><div><h4>Скачай образ</h4><p>Из Releases, файл <code>ZerOS-I-1.0-a5xelte-full.zip</code> (~547 МБ). Сборка для marmite пока <b>под конструкцией</b>.</p></div></div>
           <div class="step rv"><div class="num">2</div><div><h4>Установи в TWRP</h4><p>Install → выбери zip. Установщик запишет boot и system.</p></div></div>
           <div class="step rv"><div class="num">3</div><div><h4>Перезагрузись</h4><p>Первый запуск дольше обычного. Magisk уже внутри: менеджер установится сам при первом запуске, root готов.</p></div></div>
         </div>
@@ -690,9 +692,8 @@ System + boot</p>
       <div>
         <p style="margin:0 0 8px;color:#fff;font-weight:650;font-size:14px">Текущий релиз</p>
         <p style="margin:0 0 4px;font-size:13.5px">ZerOS I 1.0 · a5xelte</p>
-        <p style="margin:0 0 6px;font-size:13px;color:var(--muted)">573 690 489 байт</p>
-        <p style="margin:0 0 4px;font-size:13px;color:var(--muted)">ZerOS I 1.0 · marmite</p>
-        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">740 171 804 байт</p>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">573 690 489 байт</p>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">marmite — под конструкцией</p>
         <div class="hash">SHA-256: нет брат</div>
       </div>
       <div>
@@ -708,7 +709,7 @@ System + boot</p>
 <div class="lb" id="lb"><button aria-label="Закрыть">×</button><img alt="Скриншот"></div>
 <a class="up" id="up" href="#top" aria-label="Наверх">↑</a>
 
-<script src="releases.js?v=20261209203833"></script>
+<script src="releases.js?v=20261217000000"></script>
 <script data-goatcounter="https://zerosos.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 <script>
@@ -919,6 +920,15 @@ const dlWord = n => {
   const mb = n => Math.round(n / 1e6).toLocaleString('ru-RU') + ' МБ';
   const bytes = n => n.toLocaleString('ru-RU') + ' Б';
   box.innerHTML = data.devices.map(function(d){
+    if (d.disabled){
+      return '<div class="dl-row">' +
+        '<div class="dl-dev"><div class="devcode">' + d.code + '</div><h3>' + d.name + '</h3></div>' +
+        '<div class="dl-vers"><span class="dl-ver off" aria-disabled="true">' +
+          '<span class="v">под конструкцией</span>' +
+          '<span class="m">сборка переделывается</span>' +
+        '</span></div>' +
+        '</div>';
+    }
     const versions = d.versions.map(function(v, i){
       return '<a class="dl-ver" href="' + v.url + '" target="_blank" rel="noopener" data-file="' + v.file + '" title="' + v.file + ' · ' + bytes(v.size) + '">' +
         '<span class="v">' + v.label + '</span>' +
