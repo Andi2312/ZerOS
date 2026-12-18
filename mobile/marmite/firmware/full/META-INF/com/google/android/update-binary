@@ -1,6 +1,6 @@
 #!/sbin/sh
 #
-# ZerOS I 1.0 - Wileyfox Swift 2 (marmite).
+# ZerOS I 1.1 - Wileyfox Swift 2 (marmite).
 # Full ROM install for TWRP: boot, vendor and system are written from images.
 #
 # Zip layout:
@@ -57,7 +57,7 @@ image_size() {
   unzip -l "$ZIPFILE" | awk -v f="$1" '$NF == f { print $1; exit }'
 }
 
-ui_print "ZerOS I 1.0 - Wileyfox Swift 2 (marmite)"
+ui_print "ZerOS I 1.1 - Wileyfox Swift 2 (marmite)"
 
 TMP=/tmp/zerofull
 rm -rf "$TMP"
@@ -113,11 +113,11 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
   done
 
   if [ -n "$SYS" ]; then
-    # Beta 4: the development bar (org.zeroc.shell) is not part of the ROM.
+    # 1.1: the development bar (org.zeroc.shell) is not part of the ROM.
     rm -rf "$SYS/product/priv-app/ZerOSShell"
     rm -f "$SYS/etc/permissions/privapp-permissions-zeroshell.xml"
 
-    # Beta 4: install the current setup helper from the archive. It retries the
+    # 1.1: install the current setup helper from the archive. It retries the
     # dark theme after the setup wizard, which the first boot needs.
     setup="$SYS/priv-app/ZerOSSetup/ZerOSSetup.apk"
     if [ -f "$setup" ]; then
@@ -146,7 +146,7 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
       ui_print "WARNING: privapp-permissions-zerosetup.xml is missing in the archive"
     fi
 
-    # Beta 4: the boot image is Magisk-patched (ZerOS Lab needs root for the
+    # 1.1: the boot image is Magisk-patched (ZerOS Lab needs root for the
     # font, the boot animation, the accent and the icon pack). The manager app
     # travels in the archive and is installed as a normal system app, so the
     # root prompt is still available after a data wipe.
@@ -210,17 +210,17 @@ if mount -t ext4 -o rw "$PART" /mnt/zerosys 2>/dev/null; then
       ui_print "WARNING: privapp-permissions-zerolab.xml is missing in the archive"
     fi
 
-    # Beta 5: version is shown on the phone only, the site is not touched.
+    # 1.1: version is shown on the phone only, the site is not touched.
     # cat into the same inode keeps the SELinux label of build.prop intact.
     if [ -f "$SYS/build.prop" ]; then
-      sed 's/1\.0-beta[0-9][0-9]*/1.0/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
+      sed 's/1\.0-beta[0-9][0-9]*/1.1/g' "$SYS/build.prop" > "$SYS/build.prop.new" 2>/dev/null \
         && cat "$SYS/build.prop.new" > "$SYS/build.prop" \
         && rm -f "$SYS/build.prop.new"
       chown 0:0 "$SYS/build.prop" 2>/dev/null
       chmod 0644 "$SYS/build.prop" 2>/dev/null
     fi
 
-    # Beta 4: sharp corners in system dialogs (radius 1dip instead of 16dip).
+    # 1.1: sharp corners in system dialogs (radius 1dip instead of 16dip).
     # The overlay is replaced in place: the inode and its SELinux label stay.
     shape="$SYS/product/overlay/ZerOSShape.apk"
     if [ -f "$shape" ]; then

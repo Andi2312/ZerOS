@@ -15,7 +15,7 @@
   ZerOSSetup.apk travels in the archive too: the installer replaces the copy
   inside system.img, so the dark-theme retry is present even in an older image.
 
-  Magisk.apk (the manager app) is optional. The boot image of Beta 4 is already
+  Magisk.apk (the manager app) is optional. The boot image of 1.1 is already
   Magisk-patched (ZerOS Lab needs root for fonts, the boot animation, the accent
   overlay and the icon pack); packing the app lets the installer drop it into
   /system/app, so the root prompt still exists after a data wipe.
