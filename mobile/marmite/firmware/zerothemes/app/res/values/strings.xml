@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZerOS Themes</string>
+    <string name="themes_title">Темы ZerOS</string>
+    <string name="themes_subtitle">Оформление системы: акцент, фон, шторка, плитки.</string>
+    <string name="themes_note">Тема применится после перезагрузки.</string>
+    <string name="themes_current">Включена</string>
+    <string name="themes_apply">Применить</string>
+    <string name="themes_cancel">Отмена</string>
+    <string name="themes_confirm_title">Применить тему «%1$s»?</string>
+    <string name="themes_confirm_text">Телефон перезагрузится, чтобы система подхватила оформление.</string>
+    <string name="themes_already">Эта тема уже включена</string>
+    <string name="themes_working">Применяю тему…</string>
+    <string name="themes_no_root">Не получилось: нужен root (Magisk).</string>
+    <string name="themes_missing">Оверлей темы не установлен в системе</string>
+    <string name="themes_unknown">Не удалось прочитать состояние тем</string>
+    <string name="theme_default_title">Обычная</string>
+    <string name="theme_default_summary">Как в ZerOS I 1.0</string>
+    <string name="theme_polish_title">Польская</string>
+    <string name="theme_polish_summary">Красно-белая: акцент, фон, шторка, белые плитки</string>
+</resources>

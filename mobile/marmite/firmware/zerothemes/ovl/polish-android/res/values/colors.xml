@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- ZerOS Polish theme: crimson accent, red surfaces (darker red in dark mode,
+     lighter red in light mode). -->
+<resources>
+    <!-- accent (crimson / Poland red) -->
+    <color name="accent_device_default_dark">#ffdc143c</color>
+    <color name="accent_device_default_light">#ffd01f3c</color>
+    <color name="accent_material_dark">#ffdc143c</color>
+    <color name="accent_material_light">#ffc2185b</color>
+
+    <!-- window backgrounds (Material / DeviceDefault) -->
+    <color name="background_material_dark">#ff2b0f14</color>
+    <color name="background_material_light">#ffffcccc</color>
+    <color name="background_dark">#ff2b0f14</color>
+    <color name="background_light">#ffffcccc</color>
+    <color name="background_floating_material_dark">#ff3a161d</color>
+    <color name="background_floating_material_light">#ffffd9d9</color>
+
+    <!-- "device default" surfaces -->
+    <color name="background_device_default_dark">#ff2b0f14</color>
+    <color name="background_device_default_light">#ffffcccc</color>
+    <color name="background_floating_device_default_dark">#ff3a161d</color>
+    <color name="background_floating_device_default_light">#ffffd9d9</color>
+
+    <!-- Settings: night window background + action bar (and their light pairs) -->
+    <color name="primary_dark_device_default_settings">#ff2b0f14</color>
+    <color name="primary_dark_device_default_settings_light">#ffffcccc</color>
+    <color name="primary_dark_material_settings">#ff7a1224</color>
+    <color name="primary_dark_material_settings_light">#ff9c1a30</color>
+    <color name="primary_device_default_settings">#ff7a1224</color>
+    <color name="primary_device_default_settings_light">#ff9c1a30</color>
+    <color name="primary_material_settings">#ff7a1224</color>
+    <color name="primary_material_settings_light">#ff9c1a30</color>
+
+    <!-- Домашний экран «Настроек» в светлой теме: их стиль Theme.Settings.Home
+         задаёт windowBackground = @android:color/white, поэтому он оставался
+         белым. Переопределяем «белый» только для светлой темы — в values-night
+         он снова белый (тёмная тема не меняется). -->
+    <color name="white">#ffffcccc</color>
+</resources>

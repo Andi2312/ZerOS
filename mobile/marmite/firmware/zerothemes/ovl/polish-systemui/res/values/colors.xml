@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ZerOS Polish theme, LIGHT mode: red shade, dark text stays readable. -->
+<resources>
+    <color name="notification_shade_background_color">#ffffcccc</color>
+    <color name="notification_panel_solid_background">#ffffcccc</color>
+    <color name="notification_material_background_color">#ffffd9d9</color>
+    <color name="notification_material_background_dark_color">#ffffd9d9</color>
+    <color name="notification_material_background_dimmed_color">#ccffd9d9</color>
+    <color name="global_actions_grid_background">#ffffd9d9</color>
+    <color name="global_actions_separated_background">#ffffd9d9</color>
+    <color name="global_actions_text">#ff1a1a1a</color>
+    <color name="global_actions_alert_text">#ffb71c1c</color>
+</resources>

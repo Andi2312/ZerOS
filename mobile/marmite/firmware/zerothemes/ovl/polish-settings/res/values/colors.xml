@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Светлая польская тема для «Настроек».
+     В светлой теме их стиль Theme.Settings.Home задаёт
+     windowBackground = @android:color/white, поэтому фон домашнего экрана
+     остаётся белым (в тёмной теме этот item не задан и работает наш
+     background_device_default_dark). Переопределяем стиль целиком: RRO
+     заменяет бэг, поэтому перечислены все его элементы, а остальное берётся
+     из родителя Theme.Settings.HomeBase. -->
+<resources>
+    <color name="background_material_light">#ffffcccc</color>
+    <color name="background_floating_material_light">#ffffd9d9</color>
+    <color name="design_default_color_background">#ffffcccc</color>
+    <color name="gestures_setting_background_color">#ffffcccc</color>
+    <color name="cardview_light_background">#ffffd9d9</color>
+
+    <color name="zer_polish_light_background">#ffffcccc</color>
+    <color name="zer_polish_light_floating">#ffffd9d9</color>
+</resources>

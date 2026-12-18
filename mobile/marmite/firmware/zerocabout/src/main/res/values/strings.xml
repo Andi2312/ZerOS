@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">О телефоне</string>
+    <string name="battery_title">Аккумулятор</string>
 
     <string name="section_system">Система</string>
     <string name="section_device">Устройство</string>

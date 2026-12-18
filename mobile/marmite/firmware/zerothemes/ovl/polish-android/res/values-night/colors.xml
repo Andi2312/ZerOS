@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Тёмная польская тема. Здесь «белый» снова белый: в светлой теме он
+     перекрашен в красный (это windowBackground домашнего экрана «Настроек»),
+     а ночью должен остаться прежним. -->
+<resources>
+    <color name="white">#ffffffff</color>
+</resources>

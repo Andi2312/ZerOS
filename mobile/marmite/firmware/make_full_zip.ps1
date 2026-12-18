@@ -39,6 +39,15 @@ param(
     [string]$SetupPermissionsXml = '',
     [string]$LabPermissionsXml = '',
     [string]$MagiskApk = '',
+    # ZerOS 1.1: patched Settings (About/Battery point to ZerOSAbout, «ZerOS
+    # Themes» item), the Themes app, the About/Battery app and the three Polish
+    # theme overlays. Optional: skipped when the file is absent.
+    [string]$SettingsApk = '',
+    [string]$ThemesApk = '',
+    [string]$AboutApk = '',
+    [string]$PolishAndroidApk = '',
+    [string]$PolishSystemUiApk = '',
+    [string]$PolishSettingsApk = '',
     [string]$Version = '1.0',
     [string]$Out = ''
 )
@@ -52,6 +61,12 @@ if (-not $ZerOSShapeApk) { $ZerOSShapeApk = Join-Path $here 'zerobrand\theme\Zer
 if (-not $ZerOSSetupApk) { $ZerOSSetupApk = Join-Path $here 'zerohome\ZerOSSetup.apk' }
 if (-not $SetupPermissionsXml) { $SetupPermissionsXml = Join-Path $here 'zerohome\privapp-permissions-zerosetup.xml' }
 if (-not $LabPermissionsXml) { $LabPermissionsXml = Join-Path $here 'zerolab\privapp-permissions-zerolab.xml' }
+if (-not $SettingsApk) { $SettingsApk = Join-Path $here 'zerosettings\dist\Settings.apk' }
+if (-not $ThemesApk) { $ThemesApk = Join-Path $here 'zerothemes\dist\ZerOSThemes.apk' }
+if (-not $AboutApk) { $AboutApk = Join-Path $here 'zerocabout\dist\ZerOSAbout.apk' }
+if (-not $PolishAndroidApk) { $PolishAndroidApk = Join-Path $here 'zerothemes\dist\ZerOSPolish.apk' }
+if (-not $PolishSystemUiApk) { $PolishSystemUiApk = Join-Path $here 'zerothemes\dist\ZerOSPolishSys.apk' }
+if (-not $PolishSettingsApk) { $PolishSettingsApk = Join-Path $here 'zerothemes\dist\ZerOSPolishSettings.apk' }
 
 if (-not $Out) {
     $Out = Join-Path $here ("dist\ZerOS-I-{0}-marmite-full.zip" -f $Version)

@@ -51,6 +51,22 @@ final class Furry {
     private static final String PREFS = "zerolab";
     private static final String KEY = "furry";
 
+    /**
+     * Ремоунт разделов, в которые пишем.
+     *
+     * На телефонах системный раздел смонтирован как «/», поэтому хватало
+     * `mount -o rw,remount /`. На планшете TK-P86 (GSI) «/» — это rootfs,
+     * а /system и /vendor — отдельные разделы, и ремоунт «/» их не трогает:
+     * запись в /system молча падала. Пробуем все точки, где лежат наши
+     * файлы: /system, /product (на части сборок это отдельный раздел) и «/».
+     */
+    private static final String REMOUNT_RW =
+            "for d in /system /product /vendor /; do mount -o rw,remount $d"
+            + " >/dev/null 2>&1; done\n";
+    private static final String REMOUNT_RO =
+            "for d in /system /product /vendor /; do mount -o ro,remount $d"
+            + " >/dev/null 2>&1; done\n";
+
     /** Идёт применение/откат: активность может пересоздаться из-за RRO. */
     static volatile boolean busy;
     static volatile boolean busyRevert;
@@ -150,7 +166,7 @@ final class Furry {
 
         StringBuilder s = new StringBuilder();
         s.append("B=").append(BACKUP).append('\n');
-        s.append("mount -o rw,remount / >/dev/null 2>&1\n");
+        s.append(REMOUNT_RW);
         // Старый Magisk-модуль больше не нужен: на этих Magisk он не
         // монтируется, поэтому тема пишется прямо в /system.
         s.append("rm -rf ").append(MODULE).append('\n');
@@ -245,7 +261,7 @@ final class Furry {
         }
 
         s.append("sync\n");
-        s.append("mount -o ro,remount / >/dev/null 2>&1\n");
+        s.append(REMOUNT_RO);
         s.append("echo '@@done'\n");
         return Root.run(c, s.toString(), line).ok();
     }
@@ -255,15 +271,22 @@ final class Furry {
     static boolean revertRoot(Context c, Root.Line line) {
         StringBuilder s = new StringBuilder();
         s.append("B=").append(BACKUP).append('\n');
-        s.append("mount -o rw,remount / >/dev/null 2>&1\n");
+        s.append(REMOUNT_RW);
 
         // Возвращаем оригинальные файлы из бэкапа. cat в тот же inode
-        // сохраняет SELinux-метку, как делает и установщик ROM.
-        s.append("[ -f $B/media/bootanimation.zip ] && cat $B/media/bootanimation.zip")
-                .append(" > /system/media/bootanimation.zip\n");
-        s.append("[ -f $B/etc/fonts.xml ] && cat $B/etc/fonts.xml")
-                .append(" > /system/etc/fonts.xml\n");
+        // сохраняет SELinux-метку, как делает и установщик ROM. Любая
+        // неудача копится в f: если хоть один файл не вернулся, откат
+        // нельзя считать успешным (иначе Lab переключит режим и навсегда
+        // разойдётся с тем, что реально лежит в /system).
+        s.append("f=0\n");
+        s.append("[ -f $B/media/bootanimation.zip ]")
+                .append(" && { cat $B/media/bootanimation.zip > /system/media/bootanimation.zip || f=1; }")
+                .append(" || f=1\n");
         s.append("echo '@@boot off'\n");
+        s.append("[ -f $B/etc/fonts.xml ]")
+                .append(" && { cat $B/etc/fonts.xml > /system/etc/fonts.xml || f=1; }")
+                .append(" || f=1\n");
+        s.append("echo '@@font off'\n");
 
         s.append("if [ -f $B/fontname ]; then rm -f \"/system/fonts/$(cat $B/fontname)\"; fi\n");
         s.append("echo '@@font off'\n");
@@ -292,8 +315,11 @@ final class Furry {
 
         s.append("rm -f /data/local/tmp/zerolab_icons.apk\n");
         s.append("sync\n");
-        s.append("mount -o ro,remount / >/dev/null 2>&1\n");
-        s.append("echo '@@done'\n");
+        s.append(REMOUNT_RO);
+        // Ненулевой код: MainActivity по нему решает, переключать ли режим.
+        s.append("[ $f -eq 0 ] && echo '@@done'")
+                .append(" || echo '@@error откат не удался: файлы не вернулись'\n");
+        s.append("exit $f\n");
         return Root.run(c, s.toString(), line).ok();
     }
 

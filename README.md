@@ -18,10 +18,20 @@ mobile/                     ZerOS Mobile — мобильная часть
 │  ├─ README.md             паспорт устройства, состояние, прошивка
 │  ├─ home/                 заметка: домашний экран — штатный Trebuchet
 │  └─ firmware/             скрипты прошивки, заметки по руту, Magisk-модули
+├─ a5xelte/                 Samsung Galaxy A5 2016 (кодовое имя a5xelte)
+│  ├─ README.md
+│  └─ firmware/             zerobrand, zerohome, патчи build.prop
+├─ tk-p86/                  планшет TK-P86 (LineageOS 17.1 GSI)
+│  ├─ README.md
+│  └─ firmware/             брендинг, fastboot-пакет (TWRP под него нет)
+└─ understock/              ZerOS US (Under Stock) — сборки на стоковой прошивке
+   ├─ README.md
+   ├─ marmite/              паспорт и сборка US для Wileyfox Swift 2
+   └─ a5xelte/              паспорт и сборка US для Galaxy A5 2016
 ```
 
-Каждое устройство — своя папка внутри `mobile/` (`marmite`, дальше по мере
-появления). Общий код живёт уровнем выше, в `mobile/`.
+Каждое устройство — своя папка внутри `mobile/` (`marmite`, `a5xelte`,
+`tk-p86`). Общий код живёт уровнем выше, в `mobile/`.
 
 ## Версии
 
@@ -41,6 +51,10 @@ mobile/                     ZerOS Mobile — мобильная часть
   файл в канале устройства в **Releases**.
 - `ZerOS Home` 1.1 и версии `0.0.x` — история по старой схеме; первый релиз по
   новой — **ZerOS I 1.0** на Wileyfox Swift 2.
+- **ZerOS US (Under Stock)** — отдельная ветка сборок на **стоковой** прошивке
+  устройства (когда кастомная база недоступна или не нужна): сток остаётся
+  базой, система приведена к ZerOS. Поколение — от максимального стока
+  (7.x → US I, ниже → US II). Папка — [`mobile/understock/`](mobile/understock/README.md).
 
 ## Релизы
 

@@ -66,7 +66,9 @@ if (-not (Test-Path $Platform)) {
 & $Java -jar $Apktool if $Platform | Out-Null
 
 if (Test-Path $Dec) { Remove-Item $Dec -Recurse -Force }
-& $Java -Xmx6g -jar $Apktool d -f -o $Dec $Apk
+# --use-aapt2 обязателен: на aapt1 apktool зависает на упаковке ресурсов
+# (aapt1Package ждёт дочерний процесс бесконечно).
+& $Java -Xmx6g -jar $Apktool d -f --use-aapt2 -o $Dec $Apk
 if ($LASTEXITCODE -ne 0) { throw 'apktool d failed' }
 
 & python (Join-Path $Root 'patch_res.py') $Dec
@@ -74,7 +76,7 @@ if ($LASTEXITCODE -ne 0) { throw 'patch_res.py failed' }
 
 $Unsigned = Join-Path $Work 'out-unsigned.apk'
 $Aligned  = Join-Path $Work 'out-aligned.apk'
-& $Java -Xmx6g -jar $Apktool b $Dec -o $Unsigned
+& $Java -Xmx6g -jar $Apktool b $Dec --use-aapt2 -o $Unsigned
 if ($LASTEXITCODE -ne 0) { throw 'apktool b failed' }
 
 & $Zipalign -p -f 4 $Unsigned $Aligned
