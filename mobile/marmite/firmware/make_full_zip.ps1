@@ -8,47 +8,30 @@
   from the LineageOS 17.1 zip), deflated inside the zip; TWRP's unzip
   streams them straight to the block devices (see full/update-binary).
 
+  The whole ZerOS payload lives inside system.img (patched Settings and
+  SystemUI, ZerOSAbout, ZerOSThemes, the Polish theme overlays, ZerOS Lab,
+  the setup helper, the Magisk manager), so the archive carries nothing but
+  the images.
+
   profiles.xml (the LineageOS system profiles of the user) is packed next to
   the images: the installer copies it to /data/system on a wiped data
   partition, because it lives in user data and is not part of system.img.
-
-  ZerOSSetup.apk travels in the archive too: the installer replaces the copy
-  inside system.img, so the dark-theme retry is present even in an older image.
-
-  Magisk.apk (the manager app) is optional. The boot image of 1.1 is already
-  Magisk-patched (ZerOS Lab needs root for fonts, the boot animation, the accent
-  overlay and the icon pack); packing the app lets the installer drop it into
-  /system/app, so the root prompt still exists after a data wipe.
 
   md5sums.txt is generated here and packed next to the images as a reference
   for checking a downloaded zip; the installer only requires it to be present.
 
 .EXAMPLE
-  .\make_full_zip.ps1 -SystemImg C:\work\zos\system.img `
-                      -BootImg   C:\work\zos\boot.img `
-                      -VendorImg C:\work\zos\vendor.img
+  .\make_full_zip.ps1 -SystemImg G:\work\zos11\image\system-1.1.img `
+                      -BootImg   G:\work\zos11\image\boot.img `
+                      -VendorImg G:\work\zos11\image\vendor.img `
+                      -Version 1.1
 #>
 param(
     [Parameter(Mandatory = $true)][string]$SystemImg,
     [Parameter(Mandatory = $true)][string]$BootImg,
     [Parameter(Mandatory = $true)][string]$VendorImg,
     [string]$ProfilesXml = '',
-    [string]$ZerOSLabApk = '',
-    [string]$ZerOSShapeApk = '',
-    [string]$ZerOSSetupApk = '',
-    [string]$SetupPermissionsXml = '',
-    [string]$LabPermissionsXml = '',
-    [string]$MagiskApk = '',
-    # ZerOS 1.1: patched Settings (About/Battery point to ZerOSAbout, «ZerOS
-    # Themes» item), the Themes app, the About/Battery app and the three Polish
-    # theme overlays. Optional: skipped when the file is absent.
-    [string]$SettingsApk = '',
-    [string]$ThemesApk = '',
-    [string]$AboutApk = '',
-    [string]$PolishAndroidApk = '',
-    [string]$PolishSystemUiApk = '',
-    [string]$PolishSettingsApk = '',
-    [string]$Version = '1.0',
+    [string]$Version = '1.1',
     [string]$Out = ''
 )
 
@@ -57,30 +40,13 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sevenZip = 'C:\Program Files (x86)\AOMEI Partition Assistant\7z.exe'
 
 if (-not $ProfilesXml) { $ProfilesXml = Join-Path $here 'zerohome\profiles.xml' }
-if (-not $ZerOSShapeApk) { $ZerOSShapeApk = Join-Path $here 'zerobrand\theme\ZerOSShape.apk' }
-if (-not $ZerOSSetupApk) { $ZerOSSetupApk = Join-Path $here 'zerohome\ZerOSSetup.apk' }
-if (-not $SetupPermissionsXml) { $SetupPermissionsXml = Join-Path $here 'zerohome\privapp-permissions-zerosetup.xml' }
-if (-not $LabPermissionsXml) { $LabPermissionsXml = Join-Path $here 'zerolab\privapp-permissions-zerolab.xml' }
-if (-not $SettingsApk) { $SettingsApk = Join-Path $here 'zerosettings\dist\Settings.apk' }
-if (-not $ThemesApk) { $ThemesApk = Join-Path $here 'zerothemes\dist\ZerOSThemes.apk' }
-if (-not $AboutApk) { $AboutApk = Join-Path $here 'zerocabout\dist\ZerOSAbout.apk' }
-if (-not $PolishAndroidApk) { $PolishAndroidApk = Join-Path $here 'zerothemes\dist\ZerOSPolish.apk' }
-if (-not $PolishSystemUiApk) { $PolishSystemUiApk = Join-Path $here 'zerothemes\dist\ZerOSPolishSys.apk' }
-if (-not $PolishSettingsApk) { $PolishSettingsApk = Join-Path $here 'zerothemes\dist\ZerOSPolishSettings.apk' }
 
 if (-not $Out) {
     $Out = Join-Path $here ("dist\ZerOS-I-{0}-marmite-full.zip" -f $Version)
 }
-foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml, $ZerOSSetupApk, $SetupPermissionsXml, $LabPermissionsXml)) {
+foreach ($f in @($SystemImg, $BootImg, $VendorImg, $ProfilesXml)) {
     if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" }
 }
-if ($ZerOSLabApk -and -not (Test-Path -LiteralPath $ZerOSLabApk)) {
-    throw "missing $ZerOSLabApk"
-}
-if ($MagiskApk -and -not (Test-Path -LiteralPath $MagiskApk)) {
-    throw "missing $MagiskApk"
-}
-if (-not (Test-Path -LiteralPath $ZerOSShapeApk)) { throw "missing $ZerOSShapeApk" }
 if (-not (Test-Path -LiteralPath $sevenZip)) { throw "missing 7z: $sevenZip" }
 
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('zerofull-' + [Guid]::NewGuid().ToString('N'))
@@ -100,12 +66,6 @@ try {
         'system.img'   = $SystemImg
         'profiles.xml' = $ProfilesXml
     }
-    if ($ZerOSLabApk) { $pairs['ZerOSLab.apk'] = $ZerOSLabApk }
-    $pairs['ZerOSShape.apk'] = $ZerOSShapeApk
-    $pairs['ZerOSSetup.apk'] = $ZerOSSetupApk
-    $pairs['privapp-permissions-zerosetup.xml'] = $SetupPermissionsXml
-    $pairs['privapp-permissions-zerolab.xml'] = $LabPermissionsXml
-    if ($MagiskApk) { $pairs['Magisk.apk'] = $MagiskApk }
     $sums = foreach ($name in $pairs.Keys) {
         $link = Join-Path $stage $name
         try {
@@ -127,12 +87,6 @@ try {
     Push-Location $stage
     try {
         $zipItems = @('META-INF', 'README.txt', 'md5sums.txt', 'boot.img', 'vendor.img', 'system.img', 'profiles.xml')
-        if ($ZerOSLabApk) { $zipItems += 'ZerOSLab.apk' }
-        $zipItems += 'ZerOSShape.apk'
-        $zipItems += 'ZerOSSetup.apk'
-        $zipItems += 'privapp-permissions-zerosetup.xml'
-        $zipItems += 'privapp-permissions-zerolab.xml'
-        if ($MagiskApk) { $zipItems += 'Magisk.apk' }
         & $sevenZip a -tzip -mx=5 -y $Out @zipItems | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "7z failed with $LASTEXITCODE" }
     }
