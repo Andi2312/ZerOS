@@ -42,6 +42,13 @@ $Labels = @{
     'ZerOS-I-1.0-a5xelte-full.zip'        = '1.0'
 }
 
+# Сборки, которые нельзя ставить: у них system.img = AOSP (выложены по ошибке).
+# Отдаются на сайте пометкой "сборка не проверена" (index.html: v.disabled).
+$Disabled = @(
+    'ZerOS-I-1.0-marmite-full.zip'
+    'ZerOS-I-1.0-beta5-marmite-full.zip'
+)
+
 $json = & $gh api "repos/$Repo/releases?per_page=100" 2>&1 | Out-String
 $releases = $json | ConvertFrom-Json
 
@@ -76,6 +83,7 @@ foreach ($rel in $releases) {
             size      = $a.size
             downloads = $a.download_count
             url       = $a.browser_download_url
+            disabled  = ($Disabled -contains $a.name)
         })
     }
 }
