@@ -13,7 +13,7 @@ param(
     [string]$Settings = 'G:\work\tkp86-diag\Settings.apk',
     [string]$Framework = 'G:\work\tkp86-diag\framework-res.apk',
     [string]$KeysDir = 'C:\work\settings_apk\keys',
-    [string]$Out = 'G:\кирпич\ZerOS\mobile\tk-p86\firmware\zerobrand\ZerOSAbout.apk',
+    [string]$Out = 'G:\sillytech\opencodes\ZerOS\mobile\tk-p86\firmware\zerobrand\ZerOSAbout.apk',
     [string]$WorkDir = (Join-Path $env:TEMP 'zerobrand_about_tkp86')
 )
 
