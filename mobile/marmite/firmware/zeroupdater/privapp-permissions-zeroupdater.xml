@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ZerOS Updater (org.zeroc.updater): OTA full (through recovery) and delta
+     (applied in the running system). It replaces the stock Lineage Updater in
+     /system/priv-app/Updater.
+
+     marmite runs with ro.control_privapp_permissions=enforce, so every
+     "signature|privileged" permission a priv-app requests must be listed here
+     or PackageManagerService aborts the boot and the device falls back to
+     recovery. Keep this list in sync with
+     zeroapps/updater/src/main/AndroidManifest.xml. -->
+<permissions>
+    <privapp-permissions package="org.zeroc.updater">
+        <permission name="android.permission.REBOOT"/>
+        <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+        <permission name="android.permission.INSTALL_PACKAGES"/>
+    </privapp-permissions>
+</permissions>
