@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Первая настройка: завершение помечается в secure settings. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- WRITE_SETTINGS нужен AMS для updatePersistentConfiguration (проверка
+         MANAGE_USERS/WRITE_SETTINGS), CHANGE_CONFIGURATION - сам вызов. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
+
+    <!-- Дефолты первого запуска (как в старом ZerOS Setup). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.MODIFY_DAY_NIGHT_MODE" />
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+
+    <!-- Шаг Wi-Fi: скан сети и подключение к выбранной. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Добавление сети (signature) - иначе на Android 10+
+         addNetwork/enableNetwork не работают. -->
+    <uses-permission android:name="android.permission.OVERRIDE_WIFI_CONFIG" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ZerOC">
+
+        <!-- Мастер первой настройки. Система запускает его на чистой /data
+             (device_provisioned=0): фильтр с HOME + DEVICE_INITIALIZATION_WIZARD
+             делает его временным «домом» до завершения, а приоритет выше
+             стокового Lineage Setup Wizard. После завершения мастер выключает
+             себя сам, и «домом» снова становится лаунчер. Иконки в списке
+             приложений нет. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.ZerOC">
+            <intent-filter android:priority="10">
+                <action android:name="android.intent.action.MAIN" />
+                <action android:name="android.intent.action.DEVICE_INITIALIZATION_WIZARD" />
+                <action android:name="android.intent.action.SETUP_WIZARD" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.SETUP_WIZARD" />
+            </intent-filter>
+        </activity>
+
+        <!-- Дефолты ZerOS, которые нельзя задать оверлеем (секунды часов,
+             инверсия кнопок навигации, тёмная тема) и установка Magisk manager
+             в /data/app. Запускается после первой загрузки свежей /data. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Тап по номеру сборки включает «Для разработчиков», как в стоке. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Оригинальная Android-пасхалка (android/com.android.internal.app.PlatLogoActivity)
+         не экспортирована — запускаем её как платформенно подписанное приложение. -->
+    <uses-permission android:name="android.permission.START_ANY_ACTIVITY" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ZerOC">
+
+        <!-- Без category LAUNCHER: иконка в списке приложений не показывается.
+             Экран открывается из «Настроек» по явному компоненту. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ZerOC" />
+    </application>
+
+</manifest>

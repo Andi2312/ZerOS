@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Перезагрузка после применения темы (оформление фреймворка
+         подхватывается только при загрузке). -->
+    <uses-permission android:name="android.permission.REBOOT" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ZerOC">
+
+        <!-- Без category LAUNCHER: иконки в списке приложений нет.
+             Вход — пункт «ZerOS Themes» в «Настройках» (по явному компоненту). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ZerOC" />
+    </application>
+
+</manifest>
