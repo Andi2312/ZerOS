@@ -83,6 +83,7 @@ foreach ($rel in $releases) {
             size      = $a.size
             downloads = $a.download_count
             url       = $a.browser_download_url
+            date      = $a.created_at
             disabled  = ($Disabled -contains $a.name)
         })
     }

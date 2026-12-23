@@ -55,7 +55,8 @@ def patch_top_level(root):
     print('patched', TOP_LEVEL)
 
 
-APP_PKG = 'org.zeroc.about'
+ABOUT_PKG = 'org.zeroc.about'
+BATTERY_PKG = 'org.zeroc.battery'
 
 
 def _attr(block, name):
@@ -63,11 +64,12 @@ def _attr(block, name):
     return m.group(1) if m else None
 
 
-def patch_intent(root, key, target_class):
+def patch_intent(root, key, pkg, target_class):
     """Подменить стоковый пункт (fragment/controller) на запуск нашего экрана.
 
-    «О телефоне» и «Батарея» из ZerOS живут в приложении org.zeroc.about;
-    пункт получает <intent>, а fragment и settings:controller убираются.
+    «О телефоне» и «Батарея» живут в отдельных приложениях ZerOS
+    (org.zeroc.about и org.zeroc.battery): пункт получает <intent>, а fragment
+    и settings:controller убираются.
     """
     path = os.path.join(root, TOP_LEVEL)
     with io.open(path, encoding='utf-8') as f:
@@ -100,7 +102,7 @@ def patch_intent(root, key, target_class):
 
     intent = ('        <intent android:action="android.intent.action.MAIN"'
               ' android:targetPackage="%s" android:targetClass="%s" />'
-              % (APP_PKG, target_class))
+              % (pkg, target_class))
     new = '    <Preference ' + ' '.join(parts) + '>\n' + intent + '\n    </Preference>'
     text = text[:m.start()] + new + text[m.end():]
 
@@ -153,8 +155,8 @@ def main():
     root = sys.argv[1] if len(sys.argv) > 1 else '.'
     patch_xml(root)
     patch_top_level(root)
-    patch_intent(root, 'top_level_about_device', 'org.zeroc.about.MainActivity')
-    patch_intent(root, 'top_level_battery', 'org.zeroc.about.BatteryActivity')
+    patch_intent(root, 'top_level_about_device', ABOUT_PKG, 'org.zeroc.about.MainActivity')
+    patch_intent(root, 'top_level_battery', BATTERY_PKG, 'org.zeroc.battery.MainActivity')
     for rel, name, value in STRINGS:
         patch_strings(root, rel, name, value)
 
